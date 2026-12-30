@@ -2,6 +2,8 @@
 
 **Mevcut yollarda güzergâh ve yakınlık analizi • CBS final projesi • Ön etüt**
 
+[Karabük Lojistik Atlası’nı aç](https://nurdantahsin.github.io/karabuk-lojistik/). İlk ziyarette beş adımlık rehber otomatik açılır. Rehberin sonunda PDF raporunu isteğe bağlı olarak indirebilirsiniz. Rehberi üst menüden yeniden başlatabilir, sağ ve sol oklarla ilerleyebilir veya Esc ile kapatabilirsiniz. Tarayıcı yerel depolamaya izin veriyorsa ilk ziyaret bilgisi yalnızca o tarayıcıda saklanır.
+
 Karabük’ten Bartın yönüne giden bir ağır taşıtın, okul ve hastane çevrelerinden daha az geçmesi için ne kadar ek yol alması gerekir? Bu çalışma iki sanayi bağlantısında aynı soruyu sınar. Belediyenin ulaşım birimi, KGM ve OSB yönetimi için saha incelemesine değer kesimleri belirlemeyi amaçlar.
 
 **Öne çıkan sonuç** — KARDEMİR çevresinden başlayan senaryoda D030 üzerinde devam eden seçenek 926 m daha uzundur. Eğitim ve sağlık alanlarının 100 m çevresindeki yol 511 m kısalırken konut yakınındaki yol 209 m, akarsu yakınındaki yol 264 m uzar. Öncelik eğitim ve sağlık tesisleriyse D030 kolunun sahada incelenmesi anlamlıdır. Konut ve akarsu ölçütleri aynı tercihi desteklemiyor.
