@@ -1,0 +1,104 @@
+# Karabük’te sanayi kaynaklı ağır taşıt erişimi
+
+**Mevcut yollarda güzergâh ve yakınlık analizi • CBS final projesi • Ön etüt**
+
+Karabük’ten Bartın yönüne giden bir ağır taşıtın, okul ve hastane çevrelerinden daha az geçmesi için ne kadar ek yol alması gerekir? Bu çalışma iki sanayi bağlantısında aynı soruyu sınar. Belediyenin ulaşım birimi, KGM ve OSB yönetimi için saha incelemesine değer kesimleri belirlemeyi amaçlar.
+
+**Öne çıkan sonuç** — KARDEMİR çevresinden başlayan senaryoda D030 üzerinde devam eden seçenek 926 m daha uzundur. Eğitim ve sağlık alanlarının 100 m çevresindeki yol 511 m kısalırken konut yakınındaki yol 209 m, akarsu yakınındaki yol 264 m uzar. Öncelik eğitim ve sağlık tesisleriyse D030 kolunun sahada incelenmesi anlamlıdır. Konut ve akarsu ölçütleri aynı tercihi desteklemiyor.
+
+[Harita](sonuclar/karsilastirma.png) · [OSB haritası](sonuclar/genel.png) · [Ölçüm tablosu](sonuclar/olcumler.csv) · [GeoJSON](sonuclar/rotalar.geojson) · [QGIS için GeoPackage](sonuclar/karabuk.gpkg) · [Veri envanteri](data/envanter.csv)
+
+**Uygulama** — Depoyu indirip klasörü açın ve `index.html` dosyasına çift tıklayın. İnternet veya kurulum gerekmez. Başlangıcı seçin, bir rota satırıyla yolu vurgulayın. “Konut” sekmesinde 100 m ile 200 m sonuçlarını karşılaştırın. Harita önceden hesaplanmış sonuçları gösterir. Yeniden güzergâh seçimi Python’da yapılır.
+
+![KARDEMİR bağlantısından D755 kavşağına alternatifler](sonuclar/karsilastirma.png)
+
+## Karşılaştırma
+
+Ölçüler kilometredir. Son üç sütun ilgili katmanın birleşik 100 m tamponunda kalan rota uzunluğunu gösterir. Yuvarlama hesaplamadan sonra yapıldı.
+
+| Başlangıç | Rota ve ayrılan kol | Toplam | Konut | Eğitim ve sağlık | Akarsu |
+|---|---|---:|---:|---:|---:|
+| KARDEMİR çevresi | K0 · 78-04 | 10,936 | 1,335 | 0,587 | 2,416 |
+| KARDEMİR çevresi | K1 · D030 ve D755 | 11,863 | 1,543 | 0,076 | 2,680 |
+| OSB bağlantısı | O0 · 78-04 | 23,018 | 1,335 | 0,587 | 4,207 |
+| OSB bağlantısı | O1 · D030 ve D755 | 23,945 | 1,543 | 0,076 | 4,470 |
+
+- **Mesafe.** K1 için artış %8,47, O1 için %4,02. OSB’den gelen daha uzun ortak yol aynı 926 metrelik farkın oranını küçültüyor. Uç çiftleri kendi içinde karşılaştırıldı.
+- **Eğitim ve sağlık.** K0, Safranbolu Devlet Hastanesi’nin haritalanmış alanına yaklaşık 34 m yaklaşır. K1, Karabük Üniversitesi alanına yaklaşık 93 m yaklaşır. K1’de yakın uzunluk yaklaşık %87 daha azdır. Bu, ölçülmüş riskte yüzde 87 azalma anlamına gelmez. [Yakın öğeler](sonuclar/yakin_ogeler.csv) tablosunda her satır bir OSM nesnesidir. Aynı akarsu birden çok satırda olabilir.
+- **Eşik duyarlılığı.** K0 ve K1’in konut yakınlığı 50 m’de 167 ve 445 m, 100 m’de 1.335 ve 1.543 m, 200 m’de 4.429 ve 4.081 m’dir. İlk iki eşikte kısa rota, 200 m’de diğer rota daha az konut yakınlığındadır. En kısa yolun her eşikte en düşük etkileşimi vereceği varsayımı desteklenmedi.
+- **Bağımsızlık.** İki senaryo aynı kuzey kollarını paylaşır. Bulgular iki bağımsız saha gözlemi gibi genellenemez. OSM’de az sayıda konut poligonu çizilmiş bölgeler yapay olarak düşük değer alabilir.
+
+## Gerçek veri ile senaryo arasındaki sınır
+
+Geometri ve etiketler 30.12.2026 tarihli OpenStreetMap kesitinden gelir. Yolculuk ihtiyacı ve yönü birer senaryodur. Sentetik koordinat, trafik sayısı veya ölçüm kullanılmadı.
+
+| Kod | OSM düğümü | Seçilme gerekçesi |
+|---|---|---|
+| K | [13384727150](https://www.openstreetmap.org/node/13384727150) | D755 ve kavşak bağlantısı, [KARDEMİR](https://www.openstreetmap.org/way/169163741) poligon sınırına 27,8 m |
+| O | [1991200574](https://www.openstreetmap.org/node/1991200574) | [OSB](https://www.openstreetmap.org/way/188494148) iç yollarının doğudaki bağlantısı, OSM sınırına 147,7 m |
+| B | [2399750261](https://www.openstreetmap.org/node/2399750261) | Safranbolu tarafında D755’in Bartın yönü ile 78-04 bağlantısının buluştuğu kavşak |
+
+Her nokta doğrudan bir ağ düğümüdür. Poligon sınırına mesafe kapı konumunun doğruluğunu göstermez. B, Bartın il merkezi değildir. [Koordinatlar](sonuclar/noktalar.csv) WGS 84 boylam ve enlemdir. [Sorgu alanı](sonuclar/alan.geojson) 41,092–41,255° K ve 32,510–32,765° D arasında iki sanayi alanını, Safranbolu bağlantılarını ve çevredeki yolları kapsar. Sorgu sınırını aşan OSM nesnelerinin bütün geometrisi kaynakta korunur. Ağda yalnızca sınır içinde kalan kenarlar kullanılır. Sınırın dışından dolaşan yollar değerlendirilmedi.
+
+[KARORSAN adresi](https://karorsan.org.tr/firmalar/), [OSB plan açıklama raporu](https://webdosya.csb.gov.tr/db/karabuk/duyurular/karabuk-organize--8230-65640-20220823151918.pdf#page=24) ve [KARDEMİR yayını](https://www.kardemir.com/dosyalar/sayfalar/1/04102023/2023100416533921_sayfalar_1_04102023.pdf#page=122) tesis bağlamı için kullanıldı. [KGM’nin 2019 il yolu tablosu, s. 200](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/19IlYollariTrafikUlasimBilgileri.pdf#page=200) 78-04 ile Safranbolu ilişkisini destekler. Güncel yol geometrisi ve yönler OSM’ye dayanır.
+
+## CBS yöntemi
+
+```mermaid
+flowchart LR
+ A[Overpass JSON] --> B[UTM 36N ve geometri kontrolü]
+ B --> C[Yönlü yol ağı]
+ B --> D[Tamponların sınıf içinde birleşimi]
+ C --> E[Kenar ve tampon kesişimi]
+ D --> E
+ E --> F[Dijkstra ve benzerlik kontrolü]
+ F --> G[GeoPackage ve CSV]
+ F --> H[PNG ve etkileşimli harita]
+```
+
+1. **Hazırlık.** [acquire.py](src/acquire.py) tek sorgunun yanıtını sıkıştırıp saklar. [model.py](src/model.py) EPSG:4326 koordinatlarını pyproj ile WGS 84 / UTM 36N’e (EPSG:32636) dönüştürür. Kapalı alanları kontrol eder ve Shapely ile geçerli hale getirir. 2.610 yol nesnesi, 139 konut ve 14 sanayi poligonu, 46 eğitim ve sağlık nesnesi, 21 akarsu parçası, 122 demiryolu parçası ve 8 orman poligonu vardır. Bunlar idari envanter sayıları değildir.
+2. **Ağ.** Kategorik ağır taşıt senaryosunda ana yollar, ikincil yollar ve bağlantı kolları adaydır. Yerel yolların tümüne izin verildiğinde model OSB içinden daha kısa bir yol seçti. Ana koridorları karşılaştırmak için üçüncül yollardan yalnızca OSB’nin D755’e erişimini sağlayan üç OSM yolunu tanımladık. Bu tercih fiziksel yasak anlamı taşımaz. İzin gerektiren, özel, kapalı ve bariyerli geçişler dışlanır. Ardışık ortak düğüm kimlikleri bağlantıyı kurar. Çizgilerin kesişmesi tek başına kavşak oluşturmaz. Tek yön ve dönel kavşak yönleri korunur. Dört dönüş kısıtının da başlangıç yolu aday ağın dışındadır. Sonuç 2.658 düğüm ve 3.413 yönlü kenardır.
+3. **Yakınlık.** Konut için 50/100/200 m, eğitim ve sağlık için 100/200 m, akarsu için 100 m tampon oluşturulur. Bölge içinde kalan kısımlar dahildir. Aynı sınıftaki tamponlar birleşir. Farklı sınıflar ayrı tutulur. Bir bölüm iki sınıfa da girebilir. Yüzde = 100 × kesişim uzunluğu / toplam uzunluk. Konut göstergesi yalnızca `landuse=residential` alanlarını kapsar. Akarsular merkez çizgileriyle temsil edilir.
+4. **Güzergâhlar.** [Dijkstra (1959)](https://www.cs.cornell.edu/courses/JavaAndDS/shortestPath/1959dijkstra.pdf) negatif olmayan kenar maliyetleriyle çalışır. Her kenar için **C = L + aK + bH + cY**. L uzunluk, K ve H konut ve hassas kullanımların 100 m tamponunda kalan uzunluk, Y ikincil veya seçili üçüncül yol uzunluğudur. Tümü metredir. Katsayılar araştırma tercihidir. Puan zaman veya para değildir.
+
+| Model | a | b | c | K seçimi | O seçimi |
+|---|---:|---:|---:|---|---|
+| Mesafe | 0 | 0 | 0 | K0 | O0 |
+| Dengeli | 1 | 2 | 1 | K1 | O1 |
+| Yerleşim ve hassas kullanım | 4 | 6 | 1 | K1 | O1 |
+
+**Yorum.** Dengeli modelde K0’ın 7,072 km ikincil yolu var. K1’de bu değer sıfır. K1’in avantajında yol sınıfı belirleyicidir. Yalnızca konut yakınlığını azalttığı ileri sürülemez. Ek kontrolde 78-04 çıkarıldığında bulunan en kısa yol da K1/O1 ile aynıdır. Ortak yönlü kenar uzunluğu / kısa rota uzunluğu en az %80 ise aynı grupta sayılır. Ayrı kolların ortak payları K için %32,8 ve O için %68,1’dir. [Model tablosu](sonuclar/modeller.csv) ve [ayarlar](config.json) hesapları açıklar.
+
+## Su kaynakları için kullanım
+
+Araç Çayı ve Bulak Deresi çevresinde, yağış sonrası yüzey akışı veya olası bir yük döküntüsü için saha kontrolü planlanabilir. QGIS’te `yakin_kesimler` katmanını `"tur" = 'su100' AND "rota" = 'K1'` ile süzün. Seçili 2,680 km, isimsiz kollar dahil tüm haritalanmış akarsu tamponlarının toplamıdır. Belediye ve DSİ bu kesimleri köprü, menfez, drenaj çıkışı ve su numunesi noktalarıyla çakıştırabilir. Yağış öncesi ve sonrası ölçümlerle izleme önceliği güncellenebilir. Drenaj, su kalitesi ve kaza verisi bu sürümde yoktur. Yakınlık tek başına kirlilik kanıtı sağlamaz.
+
+## Veri yapısı ve tekrar üretim
+
+GeoPackage bir SQLite dosyasıdır. QGIS’te `sonuclar/karabuk.gpkg` dosyasını açıp önce konut, sanayi, su ve yolları, üstlerine rotaları, yakın kesimleri ve uçları ekleyin. Bir güzergâhı izlemek için `rota` alanına göre süzün. Aşağıdaki ilişkiler mantıksaldır. CSV dosyaları dışarıdadır.
+
+```text
+yollar(osm_id, ref, sinif, yon, aday, hgv)  1 ── N  ag(u, v, osm_id, m)
+ag(u, v)  1 ── N  rota_kenarlari.csv(rota, sira, u, v, osm_id)
+rotalar(rota, senaryo, km)  1 ── N  rota_kenarlari.csv
+rotalar(rota)  1 ── N  yakin_kesimler(rota, tur, metre)
+uclar(kod, node_id) → başlangıç = senaryo, varış = B
+konut + hassas_nokta + hassas_alan + su → mekânsal kesişim
+```
+
+Windows, Python 3.14.3 ve yerel tarayıcıda denendi. Kurulumdan sonra kaynak önbelleğiyle çevrimdışı çalışır. Özel sunucu veya GPU gerekmez. Aşağıdaki komutları proje klasöründe PowerShell ile yürütün. Yeniden üretmeden önce açık GeoPackage dosyasını kapatın.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe src/build.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+[build.py](src/build.py) veritabanını, CSV ve GeoJSON dosyalarını ve tarayıcı için sadeleştirilmiş `veri.js` dosyasını üretir. [maps.py](src/maps.py) iki baskı haritasını çizer. Ölçümler sadeleştirmeden önce yapılır. İndirilen ham veri korunur. Önbellek yoksa üç denemeye kadar yeni sorgu yapılır. Güncel bir kesitte düğüm kimlikleri, dönüşler ve sonuçlar değişebilir. Testler ve arayüz bu kesitteki iki rota grubuna göre hazırlanmıştır.
+
+**Kontrol.** Dört otomatik test grubu yoldaki yön ve sürekliliği, tampon oranlarını, rota seçimini, SQLite bütünlüğünü, GeoJSON üzerindeki elipsoidal mesafeyi ve kesişimlerin toplamını denetler. Elipsoidal ve UTM uzunlukları arasındaki bağıl fark %0,1’in altında olmalıdır. Kod ayrıca kenar bazındaki toplam ile bütün rota kesişimini karşılaştırır.
+
+**Sınırlar.** Aday yollarda `hgv`, ağırlık ve boyut bilgisi eksik. Bilinmeyen erişim mesafesi tüm rotayı kapsıyor. Tesis girişleri, sevkiyat ve sürüş izleri, köprü taşıma kapasitesi, eğim, şerit ve dönüş uygunluğu sahada doğrulanmalı. Önerilen eşikler yasal sınır değildir. Yeni yol, parsel, çevre etkisi, süre ve maliyet hesabı kapsam dışındadır. Uygulama sürüş talimatı vermez.
+
+**Veri lisansı** — © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Kaynak kesiti ve türetilmiş coğrafi veri tabanları [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) kapsamındadır. Kurumsal yayınlar yalnızca kaynak olarak gösterilmiştir.

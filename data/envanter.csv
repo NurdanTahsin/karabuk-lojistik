@@ -1,0 +1,14 @@
+katman,kaynak,url,veri_tarihi,erisim_tarihi,lisans,crs,olcek,dosya,durum,sinir
+Yollar ve yönler,OpenStreetMap Overpass,https://overpass-api.de/api/interpreter,2026-12-30T06:04:29Z,2026-12-30,ODbL 1.0,EPSG:4326,değişken,data/osm.json.gz,mevcut,2610 yol nesnesi ve 4 dönüş ilişkisi. HGV ve boyut bilgisi eksik
+KARDEMİR,OpenStreetMap,https://www.openstreetmap.org/way/169163741,2026-12-30,2026-12-30,ODbL 1.0,EPSG:4326,değişken,data/osm.json.gz,mevcut,Poligon sınırı resmî kadastro değildir
+Karabük OSB,OpenStreetMap,https://www.openstreetmap.org/way/188494148,2026-12-30,2026-12-30,ODbL 1.0,EPSG:4326,değişken,data/osm.json.gz,mevcut,Kapı doğrulanmadı
+Konut ve diğer arazi kullanımları,OpenStreetMap,https://www.openstreetmap.org/copyright,2026-12-30,2026-12-30,ODbL 1.0,EPSG:4326,değişken,data/osm.json.gz,kısmi,Kapalı way poligonları. İlişki biçimli çok parçalı alanlar hariç
+Eğitim ve sağlık,OpenStreetMap,https://www.openstreetmap.org/copyright,2026-12-30,2026-12-30,ODbL 1.0,EPSG:4326,değişken,data/osm.json.gz,kısmi,8 nokta 38 alan. Tam tesis envanteri değildir
+Akarsu ve ray,OpenStreetMap,https://www.openstreetmap.org/copyright,2026-12-30,2026-12-30,ODbL 1.0,EPSG:4326,değişken,data/osm.json.gz,kısmi,Çizgi temsili. Debi ve taşınan yük yok
+OSB konumu,KARORSAN,https://karorsan.org.tr/firmalar/,belirtilmemiş,2026-12-30,yalnız atıf,,, ,bağlam,Kale köyü adresi
+OSB plan raporu,ÇŞİDB,https://webdosya.csb.gov.tr/db/karabuk/duyurular/karabuk-organize--8230-65640-20220823151918.pdf,2022,2026-12-30,yalnız atıf,,,,bağlam,Ankara yoluna göre konum. Geometri alınmadı
+Fabrika sahası,KARDEMİR,https://www.kardemir.com/dosyalar/sayfalar/1/04102023/2023100416533921_sayfalar_1_04102023.pdf,2023,2026-12-30,yalnız atıf,,,,bağlam,Adres bilgisi
+İl yolları,KGM,https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/19IlYollariTrafikUlasimBilgileri.pdf,2019,2026-12-30,yalnız atıf,,,,bağlam,78-04 bağlantısı s. 200. Araç sayımı kullanılmadı
+Güzergâhlar ve yakın kesimler,OSM türevi,https://opendatacommons.org/licenses/odbl/1-0/,2026-12-30,2026-12-30,ODbL 1.0,EPSG:32636,vektör,sonuclar/karabuk.gpkg,hesaplandı,Gerçek sefer kaydı yok
+Tesis girişleri ve sevkiyat,İşletme kayıtları,,,,,,,,doğrulanamadı,Senaryo yol düğümleri kullanıldı
+Ağır taşıt izin ve boyut sınırları,OSM ve yetkili kurumlar,,,,,,,,doğrulanamadı,Uygunluk kararı verilmedi

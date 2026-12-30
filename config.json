@@ -1,0 +1,63 @@
+{
+  "bbox": [
+    41.092,
+    32.51,
+    41.255,
+    32.765
+  ],
+  "crs": "EPSG:32636",
+  "radii": {
+    "konut": [
+      50,
+      100,
+      200
+    ],
+    "hassas": [
+      100,
+      200
+    ],
+    "su": [
+      100
+    ]
+  },
+  "overlap_limit": 0.8,
+  "profiles": {
+    "Mesafe": [
+      0,
+      0,
+      0
+    ],
+    "Dengeli": [
+      1,
+      2,
+      1
+    ],
+    "Yerleşim": [
+      4,
+      6,
+      1
+    ]
+  },
+  "url": "https://overpass-api.de/api/interpreter",
+  "origins": {
+    "K": 13384727150,
+    "O": 1991200574
+  },
+  "destination": 2399750261,
+  "sites": {
+    "K": 169163741,
+    "O": 188494148
+  },
+  "classes": [
+    "trunk",
+    "primary",
+    "secondary",
+    "motorway"
+  ],
+  "feeders": [
+    169865913,
+    169865921,
+    169865924
+  ],
+  "avoid_ref": "78-04"
+}
