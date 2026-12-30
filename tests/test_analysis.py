@@ -49,7 +49,7 @@ class TestAnalysis(unittest.TestCase):
         self.assertEqual([r['rota'] for r in self.rows],['K0','K1','O0','O1'])
         for c in self.choices:
             self.assertTrue(c['birebir'])
-            self.assertEqual(c['grup'],c['senaryo']+('0' if c['model']=='Mesafe' else '1'))
+            self.assertEqual(c['grup'],c['senaryo']+('0' if c['model'] in ('Mesafe','Sınıfsız') else '1'))
     def test_outputs(self):
         with sqlite3.connect(self.db) as con:
             self.assertEqual(con.execute('PRAGMA integrity_check').fetchone()[0],'ok')

@@ -22,11 +22,8 @@
   },
   "overlap_limit": 0.8,
   "profiles": {
-    "Mesafe": [
-      0,
-      0,
-      0
-    ],
+    "Mesafe": [0,0,0],
+    "Sınıfsız": [1,2,0],
     "Dengeli": [
       1,
       2,
@@ -59,5 +56,6 @@
     169865921,
     169865924
   ],
-  "avoid_ref": "78-04"
+  "avoid_ref": "78-04",
+  "profil_aralik_m": [100,200]
 }

@@ -2,3 +2,6 @@
 *.gpkg binary
 *.gz binary
 *.png binary
+*.pdf binary
+*.qgz binary
+*.tif binary

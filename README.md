@@ -10,6 +10,10 @@ Karabük’ten Bartın yönüne giden bir ağır taşıtın, okul ve hastane çe
 
 **Uygulama** — Depoyu indirip klasörü açın ve `index.html` dosyasına çift tıklayın. İnternet veya kurulum gerekmez. Başlangıcı seçin, bir rota satırıyla yolu vurgulayın. “Konut” sekmesinde 100 m ile 200 m sonuçlarını karşılaştırın. Harita önceden hesaplanmış sonuçları gösterir. Yeniden güzergâh seçimi Python’da yapılır.
 
+[Analiz raporu (PDF)](sonuclar/rapor.pdf) · [QGIS projesi](sonuclar/karabuk.qgz) · [Trafik verisi](data/kgm.csv) · [Yükseklik profili](sonuclar/profil.csv) · [Yol erişimi](sonuclar/erisim.csv)
+
+Haritada bir yola tıklayarak OSM kaydını ve geçiş bilgilerindeki eksikleri inceleyin. Katmanlar menüsü, tampon ve altlık görünürlüğünü değiştirir. “Trafik” ile yıl seçip kesim etiketlerini açın. Rota analizi bölümünde iki yolu karşılaştırın, 100 ve 200 m aralıklı yüzey profillerine geçin veya akarsu yakınındaki kesimleri vurgulayın. Kesikli kırmızı çizgi alternatif yolu, düz mavi çizgi referansı, koyu gri çizgi ortak kesimi gösterir.
+
 ![KARDEMİR bağlantısından D755 kavşağına alternatifler](sonuclar/karsilastirma.png)
 
 ## Karşılaştırma
@@ -64,16 +68,31 @@ flowchart LR
 | Model | a | b | c | K seçimi | O seçimi |
 |---|---:|---:|---:|---|---|
 | Mesafe | 0 | 0 | 0 | K0 | O0 |
+| Yol sınıfı hariç | 1 | 2 | 0 | K0 | O0 |
 | Dengeli | 1 | 2 | 1 | K1 | O1 |
 | Yerleşim ve hassas kullanım | 4 | 6 | 1 | K1 | O1 |
 
 **Yorum.** Dengeli modelde K0’ın 7,072 km ikincil yolu var. K1’de bu değer sıfır. K1’in avantajında yol sınıfı belirleyicidir. Yalnızca konut yakınlığını azalttığı ileri sürülemez. Ek kontrolde 78-04 çıkarıldığında bulunan en kısa yol da K1/O1 ile aynıdır. Ortak yönlü kenar uzunluğu / kısa rota uzunluğu en az %80 ise aynı grupta sayılır. Ayrı kolların ortak payları K için %32,8 ve O için %68,1’dir. [Model tablosu](sonuclar/modeller.csv) ve [ayarlar](config.json) hesapları açıklar.
 
+**Ek deney.** Yol sınıfı maliyeti kaldırıldığında K0’ın puanı 13.444,60, K1’in puanı 13.558,38 olur. Tam ağda Dijkstra tekrar çalıştırıldığında K0 ve O0 seçildi. Yalnızca açık ağır taşıt izni etiketi olan kenarlar kullanıldığında iki başlangıç da varışa bağlanmadı. Bu sonuç kamyon yasağını kanıtlamaz. [Konut kapsamı](sonuclar/konut_kapsam.csv) ayrı kollardaki 200 m tampon içinde sırasıyla 10 ve 8 konut poligonu bulunduğunu gösterir. Bu sayılar bina sayısı değildir.
+
+## Yüzey profili ve trafik hacmi
+
+[Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) 2021 sürümü, 30.12.2026 tarihinde edinildi. [N41 E032 karosu](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E032_00_DEM/Copernicus_DSM_COG_10_N41_00_E032_00_DEM.tif) 30 m UTM ızgarasına çift doğrusal enterpolasyonla taşındı. Kırpılmış raster depodadır. Yeniden oluşturmak için indirdiğiniz karoyu kullanarak `python src/terrain.py KARO.tif` çalıştırın. Yükseklik 100 ve 200 m aralıklarla örneklendi. Eğim, yükseklik farkının yatay mesafeye oranının 100 ile çarpımıdır. Köprü ve tünelle kesişen aralıklar, yarım adımdan kısa son parçalar ve eksik örnekler eğim ortalamasına girmez. GLO-30 binaları ve ağaçları içerir. Ölçülen yüzey eğimi geometri seçimine katılmaz. [Özet](sonuclar/egim.csv) geçerli uzunluk ve pozitif yükseklik farklarının toplamını da verir.
+
+**GLO-30 kaynak bildirimi** — produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+[KGM 2023 devlet yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23TrafikUlasimBilgileri.pdf#page=181), [2023 il yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23IlYollariTrafikUlasimBilgileri.pdf#page=201) ve [2025 devlet yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/25TrafikUlasimBilgileri.pdf#page=181) tablolarından yedi satır elle aktarıldı. Sayfa, dilim, yöntem ve araç sınıfları CSV’de bulunur. OTSS1 ve tahmin ayrımı korundu. 2025 için 78-04 doğrulanamadı. Sayım noktalarını gösteren koordinatlar olmadığı için yıl etiketleri ilgili OSM yolunun ortasına yerleştirildi. Bu bağlantı yaklaşık olup sayım istasyonu veya kesin kesim sınırı belirtmez. Ardışık kesimler toplanmadı. Yol hacimleri rota maliyetine eklenmedi.
+
 ## Su kaynakları için kullanım
 
 Araç Çayı ve Bulak Deresi çevresinde, yağış sonrası yüzey akışı veya olası bir yük döküntüsü için saha kontrolü planlanabilir. QGIS’te `yakin_kesimler` katmanını `"tur" = 'su100' AND "rota" = 'K1'` ile süzün. Seçili 2,680 km, isimsiz kollar dahil tüm haritalanmış akarsu tamponlarının toplamıdır. Belediye ve DSİ bu kesimleri köprü, menfez, drenaj çıkışı ve su numunesi noktalarıyla çakıştırabilir. Yağış öncesi ve sonrası ölçümlerle izleme önceliği güncellenebilir. Drenaj, su kalitesi ve kaza verisi bu sürümde yoktur. Yakınlık tek başına kirlilik kanıtı sağlamaz.
 
+[Saha listesi](sonuclar/su_inceleme.csv) aynı rotadaki bir kesimi bir kez gösterir. Birden çok akarsu örtüşüyorsa isimler birlikte verilir. Örneğin K1 üzerinde 5.635–5.836 m arası Bulak Deresi’ne yakındır.
+
 ## Veri yapısı ve tekrar üretim
+
+`sonuclar/karabuk.qgz` ile `sonuclar/karabuk.gpkg` aynı dizinde kalmalıdır. Arşivdeki göreli yollar ve katman filtreleri programla kontrol edildi. QGIS masaüstünde görünüm doğrulaması bekliyor. İki baskı haritası Matplotlib ile üretilmiştir. 16 veri katmanından `ortak` ortak yolu, `trafik_etiket` temsili konumları, `su_inceleme` suya yakın kesimleri tutar.
 
 GeoPackage bir SQLite dosyasıdır. QGIS’te `sonuclar/karabuk.gpkg` dosyasını açıp önce konut, sanayi, su ve yolları, üstlerine rotaları, yakın kesimleri ve uçları ekleyin. Bir güzergâhı izlemek için `rota` alanına göre süzün. Aşağıdaki ilişkiler mantıksaldır. CSV dosyaları dışarıdadır.
 
@@ -95,10 +114,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-[build.py](src/build.py) veritabanını, CSV ve GeoJSON dosyalarını ve tarayıcı için sadeleştirilmiş `veri.js` dosyasını üretir. [maps.py](src/maps.py) iki baskı haritasını çizer. Ölçümler sadeleştirmeden önce yapılır. İndirilen ham veri korunur. Önbellek yoksa üç denemeye kadar yeni sorgu yapılır. Güncel bir kesitte düğüm kimlikleri, dönüşler ve sonuçlar değişebilir. Testler ve arayüz bu kesitteki iki rota grubuna göre hazırlanmıştır.
+[build.py](src/build.py) veritabanını, CSV ve GeoJSON dosyalarını ve tarayıcı için sadeleştirilmiş `veri.js` dosyasını üretir. [maps.py](src/maps.py) iki baskı haritasını çizer. Ölçümler sadeleştirmeden önce yapılır. Ek testler KGM satırlarını, yüzey örneklerini, erişim durumunu, akarsu uzunluklarını ve QGIS katman bağlantılarını denetler. Rapor ve arayüz metinleri bu veri kesitine özgüdür. Veri veya ayarlar değişirse yorumlar gözden geçirilmelidir. İndirilen ham veri korunur. Önbellek yoksa üç denemeye kadar yeni sorgu yapılır. Güncel bir kesitte düğüm kimlikleri, dönüşler ve sonuçlar değişebilir. Testler ve arayüz bu kesitteki iki rota grubuna göre hazırlanmıştır.
 
-**Kontrol.** Dört otomatik test grubu yoldaki yön ve sürekliliği, tampon oranlarını, rota seçimini, SQLite bütünlüğünü, GeoJSON üzerindeki elipsoidal mesafeyi ve kesişimlerin toplamını denetler. Elipsoidal ve UTM uzunlukları arasındaki bağıl fark %0,1’in altında olmalıdır. Kod ayrıca kenar bazındaki toplam ile bütün rota kesişimini karşılaştırır.
+**Kontrol.** Sekiz otomatik test yoldaki yön ve sürekliliği, tampon oranlarını, rota seçimini, SQLite bütünlüğünü, GeoJSON üzerindeki elipsoidal mesafeyi ve kesişimlerin toplamını denetler. Elipsoidal ve UTM uzunlukları arasındaki bağıl fark %0,1’in altında olmalıdır. Kod ayrıca kenar bazındaki toplam ile bütün rota kesişimini karşılaştırır.
 
 **Sınırlar.** Aday yollarda `hgv`, ağırlık ve boyut bilgisi eksik. Bilinmeyen erişim mesafesi tüm rotayı kapsıyor. Tesis girişleri, sevkiyat ve sürüş izleri, köprü taşıma kapasitesi, eğim, şerit ve dönüş uygunluğu sahada doğrulanmalı. Önerilen eşikler yasal sınır değildir. Yeni yol, parsel, çevre etkisi, süre ve maliyet hesabı kapsam dışındadır. Uygulama sürüş talimatı vermez.
 
-**Veri lisansı** — © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Kaynak kesiti ve türetilmiş coğrafi veri tabanları [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) kapsamındadır. Kurumsal yayınlar yalnızca kaynak olarak gösterilmiştir.
+**Veri lisansı** — © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Kaynak kesiti ve türetilmiş coğrafi veri tabanları [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) kapsamındadır. KGM tablolarından seçilmiş sayısal kayıtlar kaynaklarıyla belirtilmiştir. GLO-30 için yukarıdaki ayrı bildirim geçerlidir.

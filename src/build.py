@@ -5,6 +5,10 @@ from shapely import get_parts, line_merge
 from acquire import read, ROOT,cfg
 from model import prepare,solve,back
 from maps import render
+from terrain import profiles
+from investigate import audit,counts,water,housing
+from qgis_project import make_project
+from report import report
 
 OUT=ROOT/'sonuclar'
 
@@ -25,8 +29,15 @@ def svgpath(geom):
         return ''.join(svgpath(r)+'Z' for r in [geom.exterior,*geom.interiors])
     return 'M'+' '.join('%g,%g'%tuple(pair(c)) for c in geom.coords)
 
-def webdata(L,rows,zones,date):
+def webdata(L,rows,zones,date,samples,stats,tags):
     web={'date':date,'rows':rows,'routes':{},'points':{},'paths':{},'pins':[]}
+    web['samples']=samples
+    web['stats']=stats
+    web['traffic']=[{**r,'geometry':svgpath(r['geometry'])} for r in L['trafik_etiket']]
+    web['roads']=[{**r,'geometry':svgpath(r['geometry'].simplify(3)),
+                  **{k:tags[r['osm_id']].get(k) for k in ('bridge','tunnel','maxspeed','maxweight','maxheight','maxwidth','access')}}
+                  for r in L['yollar']]
+    web['water']=[{**r,'geometry':svgpath(r['geometry'])} for r in L['su_inceleme']]
     for k in ('orman','konut','sanayi','ray','su','yollar','hassas_alan'):
         for r in L[k]:
             name='ana' if k=='yollar' and r['aday'] else k
@@ -48,6 +59,19 @@ def main():
     date=data['osm3s']['timestamp_osm_base'][:10]
     L,G=prepare(data)
     rows,choices,links,zones=solve(L,G)
+    tags={i['id']:i['tags'] for i in data['elements'] if i['type']=='way'}
+    samples,stats=profiles(L['rotalar'],links,tags)
+    table('profil',samples)
+    table('egim',stats)
+    table('erisim',list(audit(G,links,tags,date)))
+    table('konut_kapsam',list(housing(L)))
+    L['trafik_etiket']=list(counts(L))
+    L['su_inceleme']=list(water(L,zones,links,tags))
+    for code in cfg['origins']:
+        a,b=[r['geometry'] for r in L['rotalar'] if r['senaryo']==code]
+        for geom in get_parts(line_merge(a.intersection(b))):
+            L['ortak'].append(dict(senaryo=code,geometry=geom))
+    table('su_inceleme',[{k:v for k,v in r.items() if k!='geometry'} for r in L['su_inceleme']])
     table('olcumler',rows)
     table('modeller',choices)
     table('rota_kenarlari',links)
@@ -75,8 +99,10 @@ def main():
         if k in ('rotalar','alan'):
             df.to_crs(4326).to_file(OUT/(k+'.geojson'),driver='GeoJSON',index=False)
         frames[k]=df
-    webdata(L,rows,zones,date)
+    webdata(L,rows,zones,date,samples,stats,tags)
     render(frames,OUT,date)
+    make_project(OUT,frames)
+    report()
     print('Düğüm',len(G),'Yönlü kenar',G.size(),'Rota',len(rows))
     print(frames['rotalar'][['rota','km','konut100_km','hassas100_km','su100_km']])
 

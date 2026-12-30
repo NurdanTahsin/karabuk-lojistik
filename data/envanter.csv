@@ -12,3 +12,7 @@ Fabrika sahası,KARDEMİR,https://www.kardemir.com/dosyalar/sayfalar/1/04102023/
 Güzergâhlar ve yakın kesimler,OSM türevi,https://opendatacommons.org/licenses/odbl/1-0/,2026-12-30,2026-12-30,ODbL 1.0,EPSG:32636,vektör,sonuclar/karabuk.gpkg,hesaplandı,Gerçek sefer kaydı yok
 Tesis girişleri ve sevkiyat,İşletme kayıtları,,,,,,,,doğrulanamadı,Senaryo yol düğümleri kullanıldı
 Ağır taşıt izin ve boyut sınırları,OSM ve yetkili kurumlar,,,,,,,,doğrulanamadı,Uygunluk kararı verilmedi
+Devlet yolu YOGT,KGM,https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23TrafikUlasimBilgileri.pdf,2023,2026-12-30,kaynak atıflı sayısal alıntı,,kesim,data/kgm.csv,kısmi,s. 181 ve 183 temsili etiket yerleri
+İl yolu YOGT,KGM,https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23IlYollariTrafikUlasimBilgileri.pdf,2023,2026-12-30,kaynak atıflı sayısal alıntı,,kesim,data/kgm.csv,kısmi,s. 201 temsili etiket yerleri
+Devlet yolu YOGT,KGM,https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/25TrafikUlasimBilgileri.pdf,2025,2026-12-30,kaynak atıflı sayısal alıntı,,kesim,data/kgm.csv,kısmi,s. 181 ve 183 temsili etiket yerleri
+Yüzey yüksekliği,Copernicus DEM,https://registry.opendata.aws/copernicus-dem/,2021,2026-12-30,Copernicus WorldDEM-30 README bildirimi,EPSG:32636,30 m,data/yuzey_30m.tif,mevcut,N41 E032 yüzey modeli yol kotu değildir

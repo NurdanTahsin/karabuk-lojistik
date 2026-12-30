@@ -8,9 +8,9 @@
 </head>
 <body>
 <header>
-<div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#09675d"/><path d="M10 27V16q0-5 5-5h13M10 27h12q6 0 6-6V11" stroke="#f4efe6" fill="none" stroke-width="2.6"/><circle cx="10" cy="27" r="4" fill="#f6b47c"/><circle cx="28" cy="11" r="4" fill="white"/></svg>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#1749B1"/><path d="M10 27V16q0-5 5-5h13M10 27h12q6 0 6-6V11" stroke="#FFFFFF" fill="none" stroke-width="2.6"/><circle cx="10" cy="27" r="4" fill="#EE4256"/><circle cx="28" cy="11" r="4" fill="white"/></svg>
 <div>Karabük <span>/</span> Lojistik atlası<small>COĞRAFİ BİLGİ SİSTEMLERİ</small></div></div>
-<nav><button id="about">Yöntem</button><a href="sonuclar/olcumler.csv" download>CSV ↓</a><a class="dark" href="sonuclar/karabuk.gpkg" download>QGIS verisi ↓</a></nav>
+<nav><button id="about">Yöntem ve kaynaklar</button><a href="#analysis">Analizler</a><a class="dark" href="sonuclar/rapor.pdf" download>PDF raporu ↓</a></nav>
 </header>
 <main>
 <aside>
@@ -25,22 +25,44 @@
 <section id="bars" aria-live="polite"></section>
 <p id="result"></p>
 <div class="notice">Başlangıçlar yol düğümüdür. Tesis kapıları ve ağır taşıt izinleri doğrulanmadı.</div>
+<button id="showprofile">Yükseklik profillerini incele ↓</button>
 </aside>
 <article>
 <div id="map"><svg id="canvas" role="img" aria-label="Karabük ve Safranbolu arasında iki alternatif rotanın haritası"></svg>
-<div class="compass">N<svg viewBox="0 0 20 24" width="18" height="23"><path fill="#173f3b" d="M10 0L19 23L10 18L1 23Z"/></svg></div>
+<div class="compass">N<svg viewBox="0 0 20 24" width="18" height="23"><path fill="#172942" d="M10 0L19 23L10 18L1 23Z"/></svg></div>
 <div id="tools"><button id="plus" aria-label="Yaklaş">+</button><button id="minus" aria-label="Uzaklaş">−</button><button id="reset" title="Tüm rotalara dön" aria-label="Tüm rotalara dön">⤢</button></div>
 <div id="scale"></div><a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
-<div class="toggles"><label><input type="checkbox" id="buffer" checked> <span id="zone"></span></label><label><input type="checkbox" id="rail"> Demiryolu</label></div>
+<div class="toggles"><details id="layers"><summary>Katmanlar</summary><div id="layerlist">
+<label><input type="checkbox" id="buffer" checked> <span id="zone"></span></label>
+<label><input type="checkbox" id="rail"> Demiryolu</label>
+</div></details><label><input id="traffic" type="checkbox"> Trafik</label><select id="year" aria-label="Trafik yılı"><option>2023</option><option>2025</option></select></div>
+<div id="mapnote">Yol bilgisi için çizgiye dokun</div>
+<section id="roadinfo" hidden><button id="dismiss" aria-label="Yol bilgisini kapat">×</button><div id="roadtext"></div></section>
 </div>
-<div class="legend"><span><i style="background:#b1accb"></i>Sanayi</span><span><i style="background:#e6d4af"></i>Konut</span><span><i style="background:#b24580"></i>Eğitim / sağlık</span><span><i style="background:#509bcc"></i>Akarsu</span><span><i style="background:#384d57"></i>Ortak yol</span></div>
+<div class="legend"><span><i style="background:#B6BCD3"></i>Sanayi</span><span><i style="background:#EBDCC2"></i>Konut</span><span><i style="background:#8042A0"></i>Eğitim / sağlık</span><span><i style="background:#51B9CD"></i>Akarsu</span><span><i style="background:#43526A"></i>Ortak yol</span></div>
 </article>
 </main>
-<footer><span id="date"></span><div><a id="png" href="sonuclar/karsilastirma.png" download>Harita (PNG) ↓</a><a href="sonuclar/rotalar.geojson" download>Rotalar (GeoJSON) ↓</a></div></footer>
+<section id="analysis">
+<div class="between"><h2>Rota analizi</h2><b id="pair"></b></div>
+<div class="views"><button data-pane="compare">Karşılaştırma</button><button data-pane="profile">Yükseklik</button><button data-pane="counts">Trafik hacmi</button><button data-pane="water">Akarsular</button></div>
+<section id="compare"><div id="comparetable"></div><p id="sensitivity"></p><p>Tabloda her satır kendi tampon mesafesini gösterir. Haritada tampon seçimi ölçümü değiştirir. Rotalar önceden hesaplanmıştır.</p></section>
+<section id="profile" hidden><div class="between"><div id="linekey"></div><select id="step" aria-label="Profil örnekleme aralığı"><option value="100">100 m</option><option value="200">200 m</option></select></div>
+<svg id="graph" role="img" aria-label="Güzergâhların başlangıçtan uzaklığa göre yüzey yüksekliği"></svg><div id="grades"></div>
+<p>Copernicus GLO-30 yüzey modeli binaları ve bitki örtüsünü içerir. Tahmini eğim hesabında köprü, tünel ve yarım adımdan kısa son aralıklar dışarıda bırakıldı. Profil yol mühendisliği için doğrulanmış kot vermez.</p>
+<small>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small></section>
+<section id="counts" hidden><div class="between"><p>Yıllık ortalama günlük trafik · taşıt/gün</p><select id="tableyear" aria-label="Tablo yılı"><option>2023</option><option>2025</option></select></div>
+<div id="trafficrows"></div><p>Etiketler yol üzerinde yaklaşık konumu gösterir. Sayım istasyonu ve kesim sınırları doğrulanmadı. OTSS1 otomatik sayımı belirtir. Kamyon ve römorklu araçlar ayrı sütunlardadır. Kesim toplamları sanayi tesislerine atfedilemez.</p>
+<button id="maptraffic">Seçili yılı haritada göster ↑</button></section>
+<section id="water" hidden><p>Akarsuların 100 m yakınındaki kesimler, rota başlangıcından itibaren sıralanmıştır. Aynı yol parçası bir rotada bir kez sayılır. Yakınlık su kalitesi ölçümü değildir.</p><button id="mapwater">Suya yakın kesimleri vurgula ↑</button><div id="waterrows"></div></section>
+</section>
+<footer><span id="date"></span><div><a id="png" href="sonuclar/karsilastirma.png" download>Harita ↓</a><a href="sonuclar/olcumler.csv" download>CSV ↓</a><a href="sonuclar/karabuk.gpkg" download>GeoPackage ↓</a><a href="sonuclar/rotalar.geojson" download>GeoJSON ↓</a></div></footer>
 <dialog id="info"><button id="close" aria-label="Kapat">×</button><div class="over">YÖNTEM</div><h2>Bu harita nasıl okunur?</h2>
 <p>Önce başlangıcı seçin. Bir rota satırına tıklayarak o yolu vurgulayın. Tekrar tıklayarak iki yolu birlikte görün. Haritayı sürükleyebilir, + ve − ile ölçeği değiştirebilirsiniz.</p>
-<p>Python, tek yönleri gözeten ana yol ağında Dijkstra algoritmasıyla iki ayrı yol buldu. İlk yol mesafeyi, ikincisi mesafeyle birlikte 100 m içindeki konut ve hassas alan uzunluklarını ve alt sınıf yol kullanımını dikkate alır. Kesikli turuncu çizgi ikinci yolu gösterir.</p>
+<p>Python, tek yönleri gözeten ana yol ağında Dijkstra algoritmasıyla iki ayrı yol buldu. İlk yol mesafeyi, ikincisi mesafeyle birlikte 100 m içindeki konut ve hassas alan uzunluklarını ve alt sınıf yol kullanımını dikkate alır. Kesikli kırmızı çizgi ikinci yolu gösterir.</p>
 <p>Çubuklar seçilen tampon içindeki uzunluğu ve bu uzunluğun rotadaki payını verir. Aynı sınıftaki tamponlar birleştirildi. Mesafe seçimi ölçümü değiştirir. Rotalar sabittir. Akarsu yakınlığı yalnızca izleme amaçlı hesaplandı.</p>
 <p>Haritanın kaynağı <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Eksik kayıtlar sonucu etkiler. Bu çalışma trafik, kirlilik veya ağır taşıt izni ölçümü içermez. Analiz ve gösterim WGS 84 / UTM 36N sistemindedir.</p>
-<a href="sonuclar/modeller.csv" download>Model sonuçlarını indir ↓</a></dialog>
+<p>Dengeli maliyet, uzunluk + konut yakınlığı + 2 × eğitim ve sağlık yakınlığı + ikincil ve seçili üçüncül yol uzunluğudur. Birim metredir. Son terim çıkarıldığında iki başlangıçta da kısa yol seçilir. Açık kamyon izni şartıyla iki başlangıçtan da rota kurulamıyor. Eksik etiketler yasak anlamına gelmez.</p>
+<p><a href="https://registry.opendata.aws/copernicus-dem/">Copernicus GLO-30</a> · 2021 sürümü, 30 m yüzey modeli<br><a href="https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Istatistikler/TrafikveUlasim.aspx">KGM</a> · 2023 ve 2025 trafik tabloları. İlgili PDF sayfaları trafik sekmesinde.</p>
+<a href="sonuclar/modeller.csv" download>Model sonuçları ↓</a> · <a href="sonuclar/erisim.csv" download>Erişim denetimi ↓</a> · <a href="sonuclar/profil.csv" download>Profil ↓</a></dialog>
+<script defer src="analiz.js"></script>
 </body></html>
