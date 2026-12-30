@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), svg=$('canvas'), ns=svg.namespaceURI;
-const colors=['#1749B1','#C3263D'], types={hassas:['Eğitim ve sağlık','#8042A0',[100,200]],konut:['Konut','#b6791b',[50,100,200]],su:['Akarsu','#199BAF',[100]]};
+const colors=['var(--blue)','var(--red)'], types={hassas:['Eğitim ve sağlık','var(--school-zone)',[100,200]],konut:['Konut','var(--home-zone)',[50,100,200]],su:['Akarsu','var(--water-zone)',[100]]};
 let code='K',type='hassas',radius=100,focus=-1,zoom=1,dx=0,dy=0,pan,unit;
 const fmt=(v,n=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const create=(tag,parent,attrs={})=>{
@@ -12,17 +12,17 @@ const base=create('g',svg,{'fill-rule':'evenodd'}), topLayer=create('g',svg);
 function path(id,fill,stroke,width){
  return create('path',base,{id,d:DATA.paths[id].join(''),fill,stroke,'stroke-width':width});
 }
-path('orman','#dcead8','none',0);
-path('konut','#EBDCC2','none',0);
-path('sanayi','#B6BCD3','none',0);
-path('yollar','none','#CCD4DF',.85);
-path('ana','none','#A9B6C7',1.6);
-path('su','none','#51B9CD',2.2);
-path('ray','none','#5c5a74',1.5).setAttribute('stroke-dasharray','4 4');
-path('hassas_alan','#A375B7','none',0);
+path('orman','var(--forest)','none',0);
+path('konut','var(--housing)','none',0);
+path('sanayi','var(--industry)','none',0);
+path('yollar','none','var(--road)',.85);
+path('ana','none','var(--main-road)',1.6);
+path('su','none','var(--water)',2.2);
+path('ray','none','var(--rail)',1.5).setAttribute('stroke-dasharray','4 4');
+path('hassas_alan','var(--facility)','none',0);
 const band=create('path',base,{'fill-opacity':.21,'stroke-opacity':.65,'stroke-width':1});
 const routes=create('g',base,{fill:'none'});
-const selected=create('path',base,{fill:'none',stroke:'#142942','stroke-width':6,'stroke-dasharray':'2 7'});
+const selected=create('path',base,{fill:'none',stroke:'var(--selected)','stroke-width':6,'stroke-dasharray':'2 7'});
 function position(){
  const w=svg.clientWidth,h=svg.clientHeight;
  unit=Math.min((w-114)/9400,(h-140)/(code==='K'?6900:12700))*zoom;
@@ -38,13 +38,13 @@ function position(){
  }
  if($('hassas_alan').style.display!=='none')for(const [a,b,t] of DATA.pins){
   const loc=point(a,b);
-  const c=create('circle',topLayer,{cx:loc.x,cy:loc.y,r:zoom>1.3?4:2.9,fill:'#76318F',stroke:'white','stroke-width':1});
+  const c=create('circle',topLayer,{cx:loc.x,cy:loc.y,r:zoom>1.3?4:2.9,fill:'var(--pin)',stroke:'var(--halo)','stroke-width':1});
   create('title',c).textContent=t;
  }
  for(const t of [code,'B']){
   const p=point(...DATA.points[t]);
-  create('circle',topLayer,{cx:p.x,cy:p.y,r:13,stroke:'white','stroke-width':2.5,fill:'#172942'});
-  create('text',topLayer,{x:p.x,y:p.y+4,style:'stroke:none;fill:white;font-size:12px'}).textContent=t;
+  create('circle',topLayer,{cx:p.x,cy:p.y,r:13,stroke:'var(--halo)','stroke-width':2.5,fill:'var(--marker)'});
+  create('text',topLayer,{x:p.x,y:p.y+4,style:'stroke:none;fill:var(--marker-text);font-size:12px'}).textContent=t;
  }
  const length=[5000,2000,1000,500,200,100,50].find(n=>n*unit<=115)||50;
  $('scale').style.width=length*unit+'px';
@@ -62,13 +62,13 @@ function render(){
   btn.innerHTML='<b>'+r.rota+'</b>'+['78-04 üzerinden','D030 üzerinden'][i]+'<strong>'+fmt(r.km)+' km</strong>';
   btn.onclick=()=>{focus=focus===i?-1:i;render()};
   $('routes').append(btn);
-  create('path',routes,{d:DATA.routes[r.rota],stroke:'white','stroke-width':8});
+  create('path',routes,{d:DATA.routes[r.rota],stroke:'var(--halo)','stroke-width':8});
  });
  for(const i of [0,1]){
   create('path',routes,{d:DATA.routes[code+i],stroke:colors[i],'stroke-width':4.5,
     'stroke-dasharray':i?'9 7':'none',opacity:focus===-1||focus===i?1:.16});
  }
- create('path',routes,{d:DATA.routes[code],stroke:focus<0?'#43526A':colors[focus],'stroke-width':4.5});
+ create('path',routes,{d:DATA.routes[code],stroke:focus<0?'var(--shared)':colors[focus],'stroke-width':4.5});
  if(type==='su' && $('buffer').checked)for(const cut of DATA.water.filter(r=>r.rota[0]===code)){
   create('path',routes,{d:cut.geometry,stroke:'#69f3fc','stroke-width':2.4});
  }

@@ -1,26 +1,26 @@
 #guide-open {
   display:inline-flex; align-items:center; gap:5px; color:var(--blue);
-  padding:9px 10px; border-radius:8px; background:#eef4ff;
+  padding:9px 10px; border-radius:8px; background:var(--tint);
 }
 html:has(#guide[open]) {overflow:hidden}
 #guide {
   position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
   margin:0; padding:0; border:0; border-radius:0; background:transparent;
-  overflow:hidden; color:#172942; overscroll-behavior:contain;
+  overflow:hidden; color:var(--ink); overscroll-behavior:contain;
 }
 #guide::backdrop {background:transparent}
 #guide-light {
   position:absolute; border-radius:12px;
-  box-shadow:0 0 0 2px #376be2,0 0 0 5px #ffffff9c,0 0 0 150vmax rgb(24 31 45 / 65%);
+  box-shadow:0 0 0 2px var(--guide-ring),0 0 0 5px var(--surface),0 0 0 150vmax var(--veil);
 }
 #guide-download {position:absolute; inset:0; border-radius:inherit}
 #guide-card {
   position:absolute; width:min(348px,100% - 28px);
-  border-radius:16px; background:white; padding:20px;
+  border-radius:16px; background:var(--surface); padding:20px;
   box-shadow:0 10px 40px #0a152937,0 2px 8px #0a15291c;
 }
 #guide-card::before {
-  content:""; position:absolute; background:white; width:16px; height:16px;
+  content:""; position:absolute; background:var(--surface); width:16px; height:16px;
   transform:translate(-50%,-50%) rotate(45deg); border-radius:2px;
   left:var(--tip-x); top:var(--tip-y);
 }
@@ -32,20 +32,29 @@ html:has(#guide[open]) {overflow:hidden}
 #guide-dots .past {background:#91b2f4}
 #guide-dots .active {background:var(--blue);width:18px}
 #guide-title {font-size:20px;line-height:1.22;margin:10px 0 8px;letter-spacing:-.45px;text-wrap:balance}
-#guide-copy {font-size:15px;color:#405372;line-height:1.5;margin:0}
+#guide-copy {font-size:15px;color:var(--copy);line-height:1.5;margin:0}
 .guide-actions {display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:17px}
 .guide-actions button {font-size:14px;font-weight:600;border-radius:8px;padding:10px 12px;min-height:40px}
-#guide-skip {margin-right:auto;padding-left:4px;color:#52627a}
-#guide-prev {color:#183a79;background:#eef4ff}
-#guide-next {background:var(--blue);color:white}
+#guide-skip {margin-right:auto;padding-left:4px;color:var(--muted)}
+#guide-prev {color:var(--blue);background:var(--tint)}
+#guide-next {background:var(--primary);color:white}
 #guide :focus-visible,#guide-open:focus-visible {outline:3px solid #679afe;outline-offset:2px}
 @media(max-width:800px) {
-  #guide-open {position:absolute;right:4%;top:12px}
+  .quick {margin-right:0;gap:6px}
+  #guide-open {font-size:13px;padding:9px 8px}
   header {padding-right:4%}
-  .brand {max-width:calc(100% - 91px)}
+  .brand {flex:1;min-width:0;gap:8px;font-size:16px}
+  .brand small{letter-spacing:1px;font-size:9px}
   .brand svg {flex:none}
   nav {justify-content:space-between;width:100%}
   nav #about {padding:8px 0}
+}
+[data-theme="dark"] #guide-dots i:not(.active):not(.past){background:var(--control)}
+[data-theme="dark"] #guide-dots .past{background:#5386C7}
+@media(max-width:360px) {
+  .brand svg{width:30px}
+  .brand small{display:none}
+  .quick{gap:4px}
 }
 @media(max-width:380px) {
   .brand {font-size:15px;gap:6px}

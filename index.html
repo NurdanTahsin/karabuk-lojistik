@@ -2,19 +2,32 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<script src="tema.js?v=1"></script>
 <title>Karabük | Sanayi ve lojistik atlası</title>
-<link rel="stylesheet" href="stil.css">
-<link rel="stylesheet" href="rehber.css">
-<script defer src="veri.js?v=2"></script><script defer src="harita.js"></script>
+<link rel="stylesheet" href="stil.css?v=3">
+<link rel="stylesheet" href="rehber.css?v=3">
+<script defer src="veri.js?v=2"></script><script defer src="harita.js?v=3"></script>
 </head>
 <body>
 <header>
 <div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#1749B1"/><path d="M10 27V16q0-5 5-5h13M10 27h12q6 0 6-6V11" stroke="#FFFFFF" fill="none" stroke-width="2.6"/><circle cx="10" cy="27" r="4" fill="#EE4256"/><circle cx="28" cy="11" r="4" fill="white"/></svg>
 <div>Karabük <span>/</span> Lojistik atlası<small>COĞRAFİ BİLGİ SİSTEMLERİ</small></div></div>
-<nav>
+<div class="quick">
+<label class="appearance" title="Tema seç">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>
+</svg>
+<select id="theme" aria-label="Tema seç">
+<option value="auto">Cihaz ayarı</option><option value="light">Açık tema</option><option value="dark">Koyu tema</option>
+</select>
+</label>
 <button id="guide-open" aria-haspopup="dialog" aria-controls="guide">
 <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-9v2"/></svg>Rehber
 </button>
+</div>
+<nav>
 <button id="about">Yöntem ve kaynaklar</button><a href="#analysis">Analizler</a><a id="report-link" class="dark" href="sonuclar/rapor.pdf" download>PDF raporu ↓</a></nav>
 </header>
 <main>
@@ -34,7 +47,7 @@
 </aside>
 <article>
 <div id="map"><svg id="canvas" role="img" aria-label="Karabük ve Safranbolu arasında iki alternatif rotanın haritası"></svg>
-<div class="compass">N<svg viewBox="0 0 20 24" width="18" height="23"><path fill="#172942" d="M10 0L19 23L10 18L1 23Z"/></svg></div>
+<div class="compass">N<svg viewBox="0 0 20 24" width="18" height="23"><path fill="currentColor" d="M10 0L19 23L10 18L1 23Z"/></svg></div>
 <div id="tools"><button id="plus" aria-label="Yaklaş">+</button><button id="minus" aria-label="Uzaklaş">−</button><button id="reset" title="Tüm rotalara dön" aria-label="Tüm rotalara dön">⤢</button></div>
 <div id="scale"></div><a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
 <div class="toggles"><details id="layers"><summary>Katmanlar</summary><div id="layerlist">
@@ -44,7 +57,7 @@
 <div id="mapnote">Yol bilgisi için çizgiye dokun</div>
 <section id="roadinfo" hidden><button id="dismiss" aria-label="Yol bilgisini kapat">×</button><div id="roadtext"></div></section>
 </div>
-<div class="legend"><span><i style="background:#B6BCD3"></i>Sanayi</span><span><i style="background:#EBDCC2"></i>Konut</span><span><i style="background:#8042A0"></i>Eğitim / sağlık</span><span><i style="background:#51B9CD"></i>Akarsu</span><span><i style="background:#43526A"></i>Ortak yol</span></div>
+<div class="legend"><span><i style="background:var(--industry)"></i>Sanayi</span><span><i style="background:var(--housing)"></i>Konut</span><span><i style="background:var(--pin)"></i>Eğitim / sağlık</span><span><i style="background:var(--water)"></i>Akarsu</span><span><i style="background:var(--shared)"></i>Ortak yol</span></div>
 </article>
 </main>
 <section id="analysis">
@@ -70,7 +83,7 @@
 <p>Dengeli maliyet, uzunluk + konut yakınlığı + 2 × eğitim ve sağlık yakınlığı + ikincil ve seçili üçüncül yol uzunluğudur. Birim metredir. Son terim çıkarıldığında iki başlangıçta da kısa yol seçilir. Açık kamyon izni şartıyla iki başlangıçtan da rota kurulamıyor. HGV, ağır yük taşıtı erişim etiketidir. Eksik etiketler yasak anlamına gelmez.</p>
 <p><a href="https://registry.opendata.aws/copernicus-dem/">Copernicus GLO-30</a> · 2021 sürümü, 30 m yüzey modeli<br><a href="https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Yayinlar/TrafikveUlasimBilgileri.aspx">KGM</a> · 2023 ve 2025 trafik tabloları. İlgili PDF sayfaları trafik sekmesinde.</p>
 <a href="sonuclar/modeller.csv" download>Model sonuçları ↓</a> · <a href="sonuclar/erisim.csv" download>Erişim denetimi ↓</a> · <a href="sonuclar/profil.csv" download>Profil ↓</a></dialog>
-<script defer src="analiz.js?v=2"></script>
+<script defer src="analiz.js?v=3"></script>
 <dialog id="guide" aria-labelledby="guide-title" aria-describedby="guide-copy">
   <div id="guide-light">
     <a id="guide-download" hidden download aria-label="Proje raporunu PDF olarak indir"></a>

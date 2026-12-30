@@ -26,9 +26,9 @@ function profile(){
  const last=Math.max(...samples.map(r=>r.mesafe_m));
  const x=v=>45+v/last*(w-72), y=z=>h-32-(z-low)/(high-low)*(h-56);
  g.setAttribute('viewBox',[0,0,w,h].join(' '));g.replaceChildren();
- function text(a,b,t){create('text',g,{x:a,y:b,'text-anchor':'middle',fill:'#43526A','font-size':11}).textContent=t}
+ function text(a,b,t){create('text',g,{x:a,y:b,'text-anchor':'middle',fill:'var(--muted)','font-size':11}).textContent=t}
  for(let z=low;z<=high;z+=high-low>300?100:50){
-  create('line',g,{x1:42,y1:y(z),x2:w-18,y2:y(z),stroke:'#dae4f1'});text(19,y(z)+4,z);
+  create('line',g,{x1:42,y1:y(z),x2:w-18,y2:y(z),stroke:'var(--line)'});text(19,y(z)+4,z);
  }
  text(22,12,'m');text(w-11,h-3,'km');
  const count=w<500?3:6;
@@ -66,11 +66,11 @@ window.drawTraffic=(point,w,h)=>{
   while(coords.some(([x,y])=>Math.abs(a-x)<109&&Math.abs(b-y)<40))b+=41;
   coords.push([a,b]);
   const group=create('g',topLayer,{});
-  create('line',group,{x1:p.x,y1:p.y,x2:a,y2:b,stroke:'#172942'});
-  create('circle',group,{cx:p.x,cy:p.y,r:4,fill:'#172942',stroke:'white'});
-  create('rect',group,{x:a-51,y:b-18,width:102,height:36,rx:7,fill:'#172942'});
+  create('line',group,{x1:p.x,y1:p.y,x2:a,y2:b,stroke:'var(--marker)'});
+  create('circle',group,{cx:p.x,cy:p.y,r:4,fill:'var(--marker)',stroke:'var(--halo)'});
+  create('rect',group,{x:a-51,y:b-18,width:102,height:36,rx:7,fill:'var(--marker)'});
   for(const [off,val] of [[-4,t.kod+' / '+t.dilim],[11,fmt(t.toplam,0)+(t.yontem==='Tahmin'?' *':'')]]){
-   create('text',group,{x:a,y:b+off,style:'stroke:none;fill:white;font-size:'+(off<0?10:13)+'px'}).textContent=val;
+   create('text',group,{x:a,y:b+off,style:'stroke:none;fill:var(--marker-text);font-size:'+(off<0?10:13)+'px'}).textContent=val;
   }
  }
 };

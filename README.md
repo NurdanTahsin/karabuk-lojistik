@@ -2,7 +2,9 @@
 
 **Mevcut yollarda güzergâh ve yakınlık analizi • CBS final projesi • Ön etüt**
 
-[Karabük Lojistik Atlası’nı aç](https://nurdantahsin.github.io/karabuk-lojistik/). İlk ziyarette beş adımlık rehber otomatik açılır. Rehberin sonunda PDF raporunu isteğe bağlı olarak indirebilirsiniz. Rehberi üst menüden yeniden başlatabilir, sağ ve sol oklarla ilerleyebilir veya Esc ile kapatabilirsiniz. Tarayıcı yerel depolamaya izin veriyorsa ilk ziyaret bilgisi yalnızca o tarayıcıda saklanır.
+[Karabük Lojistik Atlası’nı aç](https://nurdantahsin.github.io/karabuk-lojistik/). Site cihazın açık veya koyu tema ayarını izler. Rehber’in yanındaki yarım daire simgesinden “Açık tema”, “Koyu tema” veya “Cihaz ayarı” seçilebilir. Seçim, izin veriliyorsa tarayıcıda saklanır. İndirilen haritalar ve PDF baskı için açık zeminlidir.
+
+İlk ziyarette beş adımlık rehber otomatik açılır. Rehberin sonunda PDF raporunu isteğe bağlı olarak indirebilirsiniz. Rehberi üst menüden yeniden başlatabilir, sağ ve sol oklarla ilerleyebilir veya Esc ile kapatabilirsiniz. Tarayıcı yerel depolamaya izin veriyorsa ilk ziyaret bilgisi yalnızca o tarayıcıda saklanır.
 
 Karabük’ten Bartın yönüne giden bir ağır taşıtın, okul ve hastane çevrelerinden daha az geçmesi için ne kadar ek yol alması gerekir? Bu çalışma iki sanayi bağlantısında aynı soruyu sınar. Belediyenin ulaşım birimi, KGM ve OSB yönetimi için saha incelemesine değer kesimleri belirlemeyi amaçlar.
 
