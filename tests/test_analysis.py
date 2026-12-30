@@ -6,7 +6,9 @@ from pyproj import Geod
 from shapely import Point
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from acquire import read,cfg,ROOT
-from model import prepare,solve
+from model import prepare,solve,masks
+import json
+import networkx as nx
 
 class TestAnalysis(unittest.TestCase):
     @classmethod
@@ -50,6 +52,54 @@ class TestAnalysis(unittest.TestCase):
         for c in self.choices:
             self.assertTrue(c['birebir'])
             self.assertEqual(c['grup'],c['senaryo']+('0' if c['model'] in ('Mesafe','Sınıfsız') else '1'))
+    def test_hgv_partial(self):
+        # Yalnız test kopyasında ilk yol parçasına etiket ekle.
+        layers,graph=prepare(self.data)
+        first=self.links[0]['osm_id']
+        for _,_,edge in graph.edges(data=True):
+            if edge['osm_id']==first:
+                edge['hgv']='yes'
+        rows,_,links,_=solve(layers,graph)
+        for r in rows:
+            known=sum(e['metre'] for e in links if e['rota']==r['rota'] and e['osm_id']==first)
+            self.assertGreater(known,0)
+            self.assertAlmostEqual(1000*(r['km']-r['hgv_belirsiz_km']),known,5)
+
+    def test_network_scope(self):
+        with (self.out/'ag_duyarliligi.csv').open(encoding='utf-8-sig') as f:
+            results=list(csv.DictReader(f))
+        self.assertEqual(len(results),4)
+        _,expanded=prepare(self.data,include_tertiary=True)
+        for r in results:
+            graph=self.G if r['ag']=='Ana ağ' else expanded
+            dist=nx.bidirectional_dijkstra(graph,cfg['origins'][r['senaryo']],cfg['destination'],weight='m')[0]
+            self.assertAlmostEqual(float(r['uzunluk_m']),dist,5)
+        k,kplus,o,oplus=results
+        self.assertEqual(k['osm_yol_sirasi'],kplus['osm_yol_sirasi'])
+        self.assertEqual(round(float(o['uzunluk_m'])-float(oplus['uzunluk_m'])),3134)
+        self.assertEqual(round(float(oplus['konut100_m'])-float(o['konut100_m'])),2918)
+        self.assertEqual(round(float(oplus['tesis_icinde_m'])),613)
+
+    def test_buffer_resolution(self):
+        for key,zone in masks(self.L,quad_segs=128):
+            for row in self.L['rotalar']:
+                fine=row['geometry'].intersection(zone).length
+                self.assertLess(abs(fine-row[key+'_km']*1000),2,(row['rota'],key))
+
+    def test_web_and_overlap(self):
+        js=(ROOT/'veri.js').read_text('utf8')
+        data=json.loads(js.removeprefix('const DATA = ').removesuffix(';'))
+        self.assertEqual(data['rows'],self.rows)
+        self.assertEqual(len(data['roads']),len(self.L['yollar']))
+        self.assertEqual(data['date'],self.data['osm3s']['timestamp_osm_base'][:10])
+        with (self.out/'modeller.csv').open(encoding='utf-8-sig') as f:
+            models=list(csv.DictReader(f))
+        self.assertEqual(len(models),len(self.choices))
+        for m in models:
+            ref=next(r for r in self.rows if r['rota']==m['grup'])
+            self.assertAlmostEqual(float(m['ortak_pct']),ref['ortak_pct'],5)
+            self.assertEqual(float(m['grup_ortak_pct']),100)
+
     def test_outputs(self):
         with sqlite3.connect(self.db) as con:
             self.assertEqual(con.execute('PRAGMA integrity_check').fetchone()[0],'ok')

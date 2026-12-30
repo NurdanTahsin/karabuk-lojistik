@@ -13,7 +13,7 @@
   const welcome = {
     target: '.brand',
     title: 'Karabük Lojistik Atlası’na hoş geldiniz',
-    text: 'En kısa yol, okullara en az yaklaşan yol mu? Karabük’teki iki sanayi bağlantısı için alternatifleri 5 adımda keşfedin.'
+    text: 'En kısa yolun ne kadarı okul ve hastane çevresinde? Karabük’teki iki sanayi bağlantısı için alternatifleri 5 adımda keşfedin.'
   };
   const steps = [
     {
@@ -24,7 +24,7 @@
     {
       target: '#routes',
       title: 'İki yolu karşılaştırın',
-      text: 'Düz mavi çizgi en kısa yolu, kesikli kırmızı çizgi dengeli alternatifi gösterir. Bir yolun satırına dokunarak onu haritada öne çıkarabilirsiniz.'
+      text: 'Düz mavi çizgi seçili ağdaki en kısa yolu, kesikli kırmızı çizgi dengeli alternatifi gösterir. Bir yolun satırına dokunarak onu haritada öne çıkarabilirsiniz.'
     },
     {
       target: 'aside .between, #tabs, #bars, #result',

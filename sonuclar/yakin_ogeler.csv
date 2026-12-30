@@ -1,41 +1,41 @@
-﻿rota,osm_id,tur,ad,en_yakin_m
-K0,385624639,school,Zübeyde Hanım Anadolu Lisesi,20.557928
-K0,385624641,school,Mehmet Vergili Fen Lisesi,29.857168
-K0,385625278,school,Şehit Nurettin Seki İlkokulu,99.339637
-K0,385625359,school,,12.364272
-K0,785390222,hospital,Safranbolu Devlet Hastanesi,33.52513
-K0,81354523,river,Araç Çayı,0.0
-K0,742110155,stream,Bulak Deresi,11.286674
-K0,742110158,stream,Bulak Deresi,0.0
-K0,742110159,stream,Bulak Deresi,32.100991
-K1,555820187,university,Karabük Üniversitesi,92.930893
-K1,81354523,river,Araç Çayı,0.0
-K1,383804444,stream,Bulak Deresi,8.772999
-K1,742110154,stream,Bulak Deresi,0.0
-K1,742110155,stream,Bulak Deresi,31.1109
-K1,1160126380,stream,,0.0
-K1,1160126381,stream,,34.468093
-K1,1160126382,stream,,46.470432
-K1,1160126383,stream,,0.0
-K1,1160126384,stream,,30.953268
-O0,385624639,school,Zübeyde Hanım Anadolu Lisesi,20.557928
-O0,385624641,school,Mehmet Vergili Fen Lisesi,29.857168
-O0,385625278,school,Şehit Nurettin Seki İlkokulu,99.339637
-O0,385625359,school,,12.364272
-O0,785390222,hospital,Safranbolu Devlet Hastanesi,33.52513
-O0,81354523,river,Araç Çayı,0.0
-O0,169865907,river,Soğanlı Çayı,0.0
-O0,742110155,stream,Bulak Deresi,11.286674
-O0,742110158,stream,Bulak Deresi,0.0
-O0,742110159,stream,Bulak Deresi,32.100991
-O1,555820187,university,Karabük Üniversitesi,92.930893
-O1,81354523,river,Araç Çayı,0.0
-O1,169865907,river,Soğanlı Çayı,0.0
-O1,383804444,stream,Bulak Deresi,8.772999
-O1,742110154,stream,Bulak Deresi,0.0
-O1,742110155,stream,Bulak Deresi,31.1109
-O1,1160126380,stream,,0.0
-O1,1160126381,stream,,34.468093
-O1,1160126382,stream,,46.470432
-O1,1160126383,stream,,0.0
-O1,1160126384,stream,,30.953268
+﻿rota,osm_turu,osm_id,tur,ad,en_yakin_m
+K0,way,385624639,school,Zübeyde Hanım Anadolu Lisesi,20.557928
+K0,way,385624641,school,Mehmet Vergili Fen Lisesi,29.857168
+K0,way,385625278,school,Şehit Nurettin Seki İlkokulu,99.339637
+K0,way,385625359,school,,12.364272
+K0,way,785390222,hospital,Safranbolu Devlet Hastanesi,33.52513
+K0,way,81354523,river,Araç Çayı,0.0
+K0,way,742110155,stream,Bulak Deresi,11.286674
+K0,way,742110158,stream,Bulak Deresi,0.0
+K0,way,742110159,stream,Bulak Deresi,32.100991
+K1,way,555820187,university,Karabük Üniversitesi,92.930893
+K1,way,81354523,river,Araç Çayı,0.0
+K1,way,383804444,stream,Bulak Deresi,8.772999
+K1,way,742110154,stream,Bulak Deresi,0.0
+K1,way,742110155,stream,Bulak Deresi,31.1109
+K1,way,1160126380,stream,,0.0
+K1,way,1160126381,stream,,34.468093
+K1,way,1160126382,stream,,46.470432
+K1,way,1160126383,stream,,0.0
+K1,way,1160126384,stream,,30.953268
+O0,way,385624639,school,Zübeyde Hanım Anadolu Lisesi,20.557928
+O0,way,385624641,school,Mehmet Vergili Fen Lisesi,29.857168
+O0,way,385625278,school,Şehit Nurettin Seki İlkokulu,99.339637
+O0,way,385625359,school,,12.364272
+O0,way,785390222,hospital,Safranbolu Devlet Hastanesi,33.52513
+O0,way,81354523,river,Araç Çayı,0.0
+O0,way,169865907,river,Soğanlı Çayı,0.0
+O0,way,742110155,stream,Bulak Deresi,11.286674
+O0,way,742110158,stream,Bulak Deresi,0.0
+O0,way,742110159,stream,Bulak Deresi,32.100991
+O1,way,555820187,university,Karabük Üniversitesi,92.930893
+O1,way,81354523,river,Araç Çayı,0.0
+O1,way,169865907,river,Soğanlı Çayı,0.0
+O1,way,383804444,stream,Bulak Deresi,8.772999
+O1,way,742110154,stream,Bulak Deresi,0.0
+O1,way,742110155,stream,Bulak Deresi,31.1109
+O1,way,1160126380,stream,,0.0
+O1,way,1160126381,stream,,34.468093
+O1,way,1160126382,stream,,46.470432
+O1,way,1160126383,stream,,0.0
+O1,way,1160126384,stream,,30.953268

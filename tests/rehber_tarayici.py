@@ -64,6 +64,22 @@ def check(browser,url,w,h):
     assert not tour.is_visible()
     p.select_option('#origin','O')
     assert 'O1' in p.inner_text('#result')
+    assert '19,885' in p.inner_text('#network-note') and '2.918' in p.inner_text('#network-note')
+    p.click('[data-value="konut"]')
+    assert '209 m artıyor' in p.inner_text('#result')
+    p.select_option('#radius','200')
+    assert '347 m azalıyor' in p.inner_text('#result')
+    p.click('[data-pane="counts"]')
+    assert p.inner_text('#trafficrows').count('Tahmin')==2
+    p.select_option('#tableyear','2025')
+    assert p.is_visible('#missing-traffic') and 'doğrulanamadı' in p.inner_text('#missing-traffic')
+    p.click('[data-pane="profile"]')
+    p.select_option('#step','200')
+    assert '%3,58' in p.inner_text('#grades')
+    p.click('[data-pane="water"]')
+    p.click('#mapwater')
+    assert '264 m artıyor' in p.inner_text('#result')
+    assert p.evaluate('document.documentElement.scrollWidth')<=w
     assert not errors,errors
     ctx.close()
     print('OK',w,h,flush=True)

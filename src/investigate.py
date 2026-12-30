@@ -1,9 +1,27 @@
 """OSM kısıtlarının, trafik tablolarının ve su yakınlığının kontrolü."""
 import csv
-from itertools import groupby
+from itertools import groupby,pairwise
 import networkx as nx
-from shapely import Point,union_all
+from shapely import Point,LineString,union_all
+from model import prepare
 from acquire import ROOT,cfg
+
+def network_check(data,base,zones):
+    """Aynı uçlarda sadece izin verilen yol sınıflarını genişlet."""
+    layers,expanded=prepare(data,include_tertiary=True)
+    for code,start in cfg['origins'].items():
+        area=next(r['geometry'] for r in layers['sanayi'] if r['osm_id']==cfg['sites'][code])
+        for name,graph in [('Ana ağ',base),('Tüm üçüncül yollar dahil',expanded)]:
+            path=nx.dijkstra_path(graph,start,cfg['destination'],weight='m')
+            line=LineString([graph.nodes[n]['xy'] for n in path])
+            edges=[graph[u][v] for u,v in pairwise(path)]
+            yield dict(senaryo=code,ag=name,uzunluk_m=line.length,
+                       konut100_m=line.intersection(zones['konut100']).length,
+                       hassas100_m=line.intersection(zones['hassas100']).length,
+                       su100_m=line.intersection(zones['su100']).length,
+                       tesis_icinde_m=line.intersection(area).length,
+                       hgv_belirsiz_m=sum(d['m'] for d in edges if d['hgv']=='bilinmiyor'),
+                       osm_yol_sirasi=' '.join(str(w) for w,_ in groupby(d['osm_id'] for d in edges)))
 
 def counts(layers):
     roads={x['osm_id']:x for x in layers['yollar']}

@@ -12,18 +12,21 @@ back = Transformer.from_crs(cfg['crs'],4326,always_xy=True).transform
 def xy(p):
     return project(p['lon'],p['lat'])
 
-def eligible(w,t):
-    return (t['highway'].split('_')[0] in cfg['classes'] or w in cfg['feeders']) and all(
+def eligible(w,t,classes):
+    return (t['highway'].split('_')[0] in classes or w in cfg['feeders']) and all(
         t.get(k) in (None,'yes','designated','permissive') for k in ('hgv','motor_vehicle','vehicle','access'))
 
-def prepare(data):
+def prepare(data, *, include_tertiary=False):
+    classes=set(cfg['classes'])
+    if include_tertiary:
+        classes.add('tertiary')
     items=data['elements']
     layers=defaultdict(list)
     G=nx.DiGraph()
     s,w,n,e=cfg['bbox']
     boundary=Polygon([project(x,y) for x,y in box(w,s,e,n).exterior.coords])
     layers['alan'].append(dict(ad='Sorgu sınırı',geometry=boundary))
-    gates={i['id'] for i in items if 'barrier' in i.get('tags',{})}
+    gates={i['id'] for i in items if i['type']=='node' and 'barrier' in i.get('tags',{})}
     for i in items:
         t=i.get('tags',{})
         wid=i['id']
@@ -43,11 +46,11 @@ def prepare(data):
         if 'waterway' in t or 'railway' in t:
             layers['su' if 'waterway' in t else 'ray'].append(dict(**row,tur=t.get('waterway','rail'),geometry=line))
         if 'highway' not in t: continue
-        ok=eligible(wid,t)
+        ok=eligible(wid,t,classes)
         one=t.get('oneway','yes' if t.get('junction')=='roundabout' else 'no')
         ref=t.get('ref','')
         layers['yollar'].append(dict(**row,sinif=t['highway'],ref=ref,yon=one,aday=int(ok),
-                                    hgv=t.get('hgv','bilinmiyor'),geometry=line))
+                                    hgv=t.get('hgv','bilinmiyor'),yon_etiketi=t.get('oneway','etiket yok'),geometry=line))
         if not ok: continue
         pts=list(zip(i['nodes'],coords))
         if one=='-1': pts.reverse()
@@ -58,7 +61,8 @@ def prepare(data):
             G.add_node(v,xy=b)
             for f,g in ([(u,v),(v,u)] if one in ('no','0','false') else [(u,v)]):
                 assert not G.has_edge(f,g), 'Çakışık kenarları inceleyin'
-                G.add_edge(f,g,osm_id=wid,ref=ref,m=geom.length,low=geom.length if
+                G.add_edge(f,g,osm_id=wid,ref=ref,m=geom.length,
+                    hgv=t.get('hgv','bilinmiyor'),low=geom.length if
                     t['highway'].startswith(('secondary','tertiary')) else 0,
                     geometry=LineString([G.nodes[f]['xy'],G.nodes[g]['xy']]))
     # Bu anlık görüntüde dönüş yasakları aday ağ dışındaki yollardan başlıyor.
@@ -68,11 +72,11 @@ def prepare(data):
             assert not any(m['ref'] in active for m in i['members'] if m['role']=='from'), 'Dönüş yasağını modelleyin'
     return layers,G
 
-def masks(layers):
+def masks(layers,quad_segs=24):
     for key,radii in cfg['radii'].items():
         group=layers['hassas_nokta']+layers['hassas_alan'] if key=='hassas' else layers[key]
         for r in radii:
-            yield key+str(r),union_all([x['geometry'].buffer(r,quad_segs=24) for x in group])
+            yield key+str(r),union_all([x['geometry'].buffer(r,quad_segs=quad_segs) for x in group])
 
 def solve(layers,G):
     zones=dict(masks(layers))
@@ -103,13 +107,15 @@ def solve(layers,G):
             match=next((prev for prev in known if overlap(prev)>=cfg['overlap_limit']),None)
             rid=match[0] if match else code+str(len(known))
             choices.append(dict(senaryo=code,model=label,grup=rid,uzunluk_m=geom.length,
-                                maliyet=sum(d[weight] for d in ds),ortak_pct=100*overlap(match) if match else 100,
+                                maliyet=sum(d[weight] for d in ds),
+                                ortak_pct=100*overlap(known[0]) if known else 100,
+                                grup_ortak_pct=100*overlap(match) if match else 100,
                                 birebir=not match or set(edges)==match[1]))
             if match: continue
             r=dict(rota=rid,senaryo=code,km=geom.length/1000,
                    ortak_pct=100*overlap(known[0]) if known else 100,
                    ikincil_km=sum(d['low'] for d in ds)/1000,
-                   hgv_belirsiz_km=geom.length/1000)
+                   hgv_belirsiz_km=sum(d['m'] for d in ds if d['hgv']=='bilinmiyor')/1000)
             for k,z in zones.items():
                 length=geom.intersection(z).length
                 r[k+'_km']=length/1000

@@ -48,13 +48,14 @@ function profile(){
 function trafficRows(){
  const year=Number($('year').value);
  const rows=DATA.traffic.filter(r=>r.yil===year).map(r=>[
-  '<a href="'+r.url+'" target="_blank" rel="noopener">'+r.kod+' / '+r.dilim+' ↗</a>',r.yontem,fmt(r.kamyon,0),fmt(r.cekici_romork,0),fmt(r.toplam,0)]);
- if(year===2025)rows.push(['78-04 / 0','Veri yok','—','—','—']);
- table('trafficrows',['Kesim / dilim','Yöntem','Kamyon','Römorklu / çekici','Tüm taşıtlar'],rows)
+  '<a href="'+r.url+'" target="_blank" rel="noopener">'+r.kod+' / '+r.dilim+' ↗</a><br>'+r.kesim_km+' km',r.yontem,fmt(r.kamyon,0),fmt(r.cekici_romork,0),fmt(r.toplam,0)]);
+ if(year===2025)rows.push(['78-04 / 0','—','—','—','—']);
+ $('missing-traffic').hidden=year!==2025;
+ table('trafficrows',['Kesim / dilim','Yöntem','Kamyon','Römorklu','Toplam'],rows)
 }
 window.drawTraffic=(point,w,h)=>{
  const on=$('traffic').checked;
- $('mapnote').textContent=on?'Taşıt/gün · Yaklaşık konum · * tahmin':type==='su'&&$('buffer').checked?'Turkuaz iz · Suya yakın yol':'Yol bilgisi için çizgiye dokun';
+ $('mapnote').textContent=on?'Taşıt/gün · Temsili konum'+($('year').value==='2023'?' · * tahmin':''):type==='su'&&$('buffer').checked?'Turkuaz iz · Suya yakın yol':'Yol bilgisi için çizgiye dokun';
  if(!on)return;
  const coords=[];
  for(const t of DATA.traffic.filter(t=>String(t.yil)===$('year').value)){
@@ -75,12 +76,19 @@ window.drawTraffic=(point,w,h)=>{
 };
 window.updateTables=rows=>{
  $('pair').textContent=rows.map(r=>r.rota).join('  /  ');
- const list=[['Toplam','km'],['Konut · 50 m','konut50_km'],['Konut · 100 m','konut100_km'],['Konut · 200 m','konut200_km'],['Eğitim ve sağlık · 100 m','hassas100_km'],['Eğitim ve sağlık · 200 m','hassas200_km'],['Akarsu · 100 m','su100_km'],['Kamyon izni belirsiz','hgv_belirsiz_km']];
+ const list=[['Toplam','km'],['Konut · 50 m','konut50_km'],['Konut · 100 m','konut100_km'],['Konut · 200 m','konut200_km'],['Eğitim ve sağlık · 100 m','hassas100_km'],['Eğitim ve sağlık · 200 m','hassas200_km'],['Akarsu · 100 m','su100_km'],['Ağır taşıt etiketi eksik','hgv_belirsiz_km']];
  table('comparetable',['Uzunluk (km)',code+'0',code+'1','Fark (m)'],list.map(([name,k])=>{
   const d=(rows[1][k]-rows[0][k])*1000;
   return [name,fmt(rows[0][k],3),fmt(rows[1][k],3),(d>0?'+':'')+fmt(d,0)]
  }));
- $('sensitivity').textContent='Konut yakınlığı 100 m eşiğinde alternatifte 209 m artıyor. 200 m eşiğinde 347 m azalıyor. Farklar yuvarlamadan önce hesaplandı.';
+ const change=v=>v===0?'değişmiyor':fmt(Math.abs(v),0)+' m '+(v<0?'azalıyor':'artıyor');
+ const housing=r=>change(1000*(rows[1]['konut'+r+'_km']-rows[0]['konut'+r+'_km']));
+ $('sensitivity').textContent='Alternatifte konutlara yakın yol uzunluğu 100 m eşiğinde '+housing(100)+', 200 m eşiğinde '+housing(200)+'.';
+ const [baseNet,wideNet]=DATA.networks.filter(v=>v.senaryo===code);
+ $('network-note').textContent='Ağ seçiminin etkisi · Üçüncül yolların tümünü de aday sayınca '+
+  (wideNet.osm_yol_sirasi===baseNet.osm_yol_sirasi?'en kısa yol değişmiyor.':
+   'en kısa yol '+fmt(baseNet.uzunluk_m/1000,3)+' km’den '+fmt(wideNet.uzunluk_m/1000,3)+' km’ye düşüyor. Konutların 100 m çevresindeki bölüm '+change(wideNet.konut100_m-baseNet.konut100_m)+'.')+
+  ' Bu ek deneyde ağır taşıt uygunluğu doğrulanmadı.';
  table('waterrows',['Rota','Akarsu','Başlangıç (km)','Bitiş (km)','Metre','Yol yapısı'],DATA.water.filter(r=>r.rota[0]===code).map(r=>[r.rota,esc(r.akarsu),fmt(r.baslangic_m/1000,3),fmt(r.bitis_m/1000,3),fmt(r.metre,0),esc(r.yol_yapisi)]));
  trafficRows();if(!$('profile').hidden)profile();
 };
@@ -125,8 +133,8 @@ svg.addEventListener('pointerup',e=>{
  selected.setAttribute('d',hit.geometry);
  const h=hit;
  $('roadinfo').hidden=false;
- $('roadtext').innerHTML='<b>'+esc(h.ad||h.ref||'Adsız yol')+'</b><br>'+esc(h.ref)+' · '+esc(h.sinif)+' · '+(h.yon==='no'?'Çift yön varsayımı':'Tek yön')+
- '<br>Kamyon izni · '+esc(h.hgv)+'<br>Ağırlık / yükseklik / genişlik · '+[h.maxweight,h.maxheight,h.maxwidth].map(v=>esc(v||'—')).join(' / ')+
+ $('roadtext').innerHTML='<b>'+esc(h.ad||h.ref||'Adsız yol')+'</b><br>'+esc(h.ref)+' · '+esc(h.sinif)+' · '+(h.yon==='no'?(h.yon_etiketi==='etiket yok'?'Çift yön varsayımı':'Çift yön'):'Tek yön')+
+ '<br>Ağır taşıt izni (HGV) · '+esc(h.hgv)+'<br>Ağırlık / yükseklik / genişlik · '+[h.maxweight,h.maxheight,h.maxwidth].map(v=>esc(v||'—')).join(' / ')+
  '<br>— Kayıt yok. Geçiş koşulları teyit edilmeli.<br><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/way/'+h.osm_id+'">OSM '+h.osm_id+' ↗</a>';
 });
 pane('compare');render();

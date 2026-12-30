@@ -20,7 +20,7 @@ def srs(parent):
 def extent(parent,bounds):
     for tag,n in zip(['xmin','ymin','xmax','ymax'],bounds):add(parent,tag,n)
 
-def style(parent,kind,color,width,dash):
+def style(parent,kind,color,width,dash,boundary=False):
     render=add(parent,'renderer-v2',type='singleSymbol',symbollevels=0)
     name={'Point':'marker','Line':'line','Polygon':'fill'}[kind]
     symbol=add(add(render,'symbols'),'symbol',name=0,type=name,alpha='1',clip_to_extent=1)
@@ -28,7 +28,7 @@ def style(parent,kind,color,width,dash):
     rgba=','.join(str(int(color[i:i+2],16)) for i in [1,3,5])+',255'
     options={'Line':{'line_color':rgba,'line_style':'dash' if dash else 'solid','line_width':width,
         'line_width_unit':'MM','capstyle':'round','joinstyle':'round'},
-        'Polygon':{'color':rgba,'outline_style':'no','style':'solid'},
+        'Polygon':{'color':rgba,'outline_style':'solid' if boundary else 'no','style':'no' if boundary else 'solid'},
         'Point':{'color':rgba,'size':width,'name':'circle','outline_color':'255,255,255,255','outline_width':.35}}[kind]
     opt=add(layer,'Option',type='Map')
     for k,v in options.items():add(opt,'Option',type='QString',name=k,value=v)
@@ -51,7 +51,7 @@ def make_project(folder,frames):
         extent(add(ml,'extent'),frames[key].total_bounds)
         add(ml,'id',h);add(ml,'datasource',source);add(ml,'layername',label)
         srs(add(ml,'srs'));add(ml,'provider','ogr',encoding='UTF-8')
-        style(ml,kind,color,width,dash)
+        style(ml,kind,color,width,dash,boundary=key=='alan')
         used.append(h)
     layer(tree,'uclar','Başlangıçlar ve varış','#172942',4)
     for key,name in [('K','KARDEMİR çevresi'),('O','OSB bağlantısı')]:
@@ -62,7 +62,7 @@ def make_project(folder,frames):
             layer(group,'rotalar',key+str(i)+(' · D030' if i else ' · 78-04'),col,1.15,
                   active,f"rota = '{key}{i}'",i==1)
     group=add(tree,'layer-tree-group',name='İnceleme katmanları',checked='Qt::Unchecked',expanded=0)
-    for k,label,c,w in [('su_inceleme','Suya yakın kesimler','#199BAF',1.5),('yakin_kesimler','Yakınlık kesimleri','#8042A0',1),
+    for k,label,c,w in [('alan','Sorgu sınırı (alan)','#E5EBF4',0),('su_inceleme','Suya yakın kesimler','#199BAF',1.5),('yakin_kesimler','Yakınlık kesimleri','#8042A0',1),
         ('trafik_etiket','KGM temsili etiket konumları','#172942',3),('ag','Yönlü ağ','#455A76',.6),('ray','Demiryolu','#545675',.4)]:
         layer(group,k,label,c,w,False)
     base=add(tree,'layer-tree-group',name='Mevcut durum',checked='Qt::Checked',expanded=1)

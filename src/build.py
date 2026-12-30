@@ -6,7 +6,7 @@ from acquire import read, ROOT,cfg
 from model import prepare,solve,back
 from maps import render
 from terrain import profiles
-from investigate import audit,counts,water,housing
+from investigate import audit,counts,water,housing,network_check
 from qgis_project import make_project
 from report import report
 
@@ -29,8 +29,9 @@ def svgpath(geom):
         return ''.join(svgpath(r)+'Z' for r in [geom.exterior,*geom.interiors])
     return 'M'+' '.join('%g,%g'%tuple(pair(c)) for c in geom.coords)
 
-def webdata(L,rows,zones,date,samples,stats,tags):
+def webdata(L,rows,zones,date,samples,stats,tags,networks):
     web={'date':date,'rows':rows,'routes':{},'points':{},'paths':{},'pins':[]}
+    web['networks']=networks
     web['samples']=samples
     web['stats']=stats
     web['traffic']=[{**r,'geometry':svgpath(r['geometry'])} for r in L['trafik_etiket']]
@@ -59,6 +60,8 @@ def main():
     date=data['osm3s']['timestamp_osm_base'][:10]
     L,G=prepare(data)
     rows,choices,links,zones=solve(L,G)
+    networks=list(network_check(data,G,zones))
+    table('ag_duyarliligi',networks)
     tags={i['id']:i['tags'] for i in data['elements'] if i['type']=='way'}
     samples,stats=profiles(L['rotalar'],links,tags)
     table('profil',samples)
@@ -82,7 +85,7 @@ def main():
         for f in L['hassas_nokta']+L['hassas_alan']+L['su']:
             d=r['geometry'].distance(f['geometry'])
             if d<=100:
-                nearby.append(dict(rota=r['rota'],osm_id=f['osm_id'],tur=f['tur'],ad=f['ad'],en_yakin_m=d))
+                nearby.append(dict(rota=r['rota'],osm_turu='node' if f['geometry'].geom_type=='Point' else 'way',osm_id=f['osm_id'],tur=f['tur'],ad=f['ad'],en_yakin_m=d))
         for name in ('su100','konut100','hassas100'):
             for g in get_parts(r['geometry'].intersection(zones[name])):
                 if g.length>0:
@@ -99,7 +102,7 @@ def main():
         if k in ('rotalar','alan'):
             df.to_crs(4326).to_file(OUT/(k+'.geojson'),driver='GeoJSON',index=False)
         frames[k]=df
-    webdata(L,rows,zones,date,samples,stats,tags)
+    webdata(L,rows,zones,date,samples,stats,tags,networks)
     render(frames,OUT,date)
     make_project(OUT,frames)
     report()

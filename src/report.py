@@ -58,15 +58,19 @@ def report():
             y+=h
     rows=read('olcumler')
     k,a,o,b=rows
+    base,expanded=[r for r in read('ag_duyarliligi') if r['senaryo']=='O']
+    def delta(field):
+        v=1000*float(a[field+'_fark'])
+        return ('+' if v>=0 else '−')+fmt(abs(v),0)+' m'
     page(1,'Sanayi bağlantılarında ağır taşıt erişimi','01    /    Karar özeti')
     para(111,'KARDEMİR çevresinden veya Karabük OSB bağlantısından Bartın yönündeki D755 kavşağına giderken okul ve hastane çevrelerinden daha az geçen bir yol seçilebilir mi?')
-    for j,(value,label) in enumerate([('+926 m','Ek mesafe'),('−511 m','Eğitim ve sağlık'),('+264 m','Akarsu yakınlığı')]):
+    for j,(value,label) in enumerate([(delta('km'),'Ek mesafe'),(delta('hassas100_km'),'Eğitim ve sağlık'),(delta('su100_km'),'Akarsu yakınlığı')]):
         x=40+j*175
         rect(x,151,166,67,pale);txt(x+11,181,value,18,True,blue if j==1 else ink);txt(x+11,202,label,9.4,False,muted)
     txt(40,246,'Aynı varışa giden dört güzergâh',13,True,blue)
     grid(261,[['Rota','Toplam km','Konut km','Eğitim / sağlık km','Akarsu km']]+[
         [r['rota']+(' · 78-04' if r['rota'][1]=='0' else ' · D030')]+[fmt(r[t],3) for t in ('km','konut100_km','hassas100_km','su100_km')] for r in rows],[103,94,87,139,93])
-    para(407,'Son üç sütun, her sınıfın birleşik 100 m tamponu içindeki yol uzunluğunu verir. Farklar yuvarlamadan önce hesaplandı. K ve O ayrı başlangıçlardır. Ortak kuzey kolları nedeniyle aynı farkın iki kez görülmesi bağımsız kanıt sayılmaz.',9.6)
+    para(407,'0 seçili ağın en kısa yolu, 1 dengeli modelin seçimidir. Son üç sütun birleşik 100 m tamponlarında kalan uzunluğu verir. Farklar yuvarlamadan önce hesaplandı. Aynı kuzey kollarını paylaşan iki senaryo bağımsız gözlem sayılmaz.',9.6)
     txt(40,476,'Hangi karara yardımcı olabilir?',13,True,blue)
     para(501,'K1, K0’a göre %8,47 daha uzundur. Eğitim ve sağlık alanlarına yakın uzunluk yaklaşık %87 azalırken konut yakınlığı 209 m artar. Belediye ve OSB yönetimi, D030 kolundaki erişim ve dönüş koşullarını inceleyebilir. Bu bulgular kaza, gürültü veya kirlilikte azalma ölçmez.')
     txt(40,596,'Başlangıç ve varış nasıl seçildi?',13,True,blue)
@@ -76,7 +80,7 @@ def report():
     para(738,'Açık kamyon izni etiketi şart koşulduğunda iki başlangıç için de bağlantı kurulamadı. Eksik veri, geçiş yasağı anlamına gelmez. Sonuç sürüş talimatı vermez.',9.3,53,485)
     c.showPage()
     page(2,'Güzergâh seçimini ne değiştiriyor?','02    /    Yöntem ve duyarlılık')
-    para(107,'Overpass verisi WGS 84 koordinatlarından UTM 36N’e (EPSG:32636) dönüştürüldü. Ana ve ikincil yollar ile OSB’nin üç bağlantı yolu seçildi. Tek yön ve erişim kontrolleri sonrasında 2.658 düğüm ve 3.413 yönlü kenar kaldı. Dört dönüş yasağı aday ağın dışında başlıyor.')
+    para(107,'Overpass verisi WGS 84 koordinatlarından UTM 36N’e (EPSG:32636) dönüştürüldü. Ana ve ikincil yollar ile OSB’nin üç bağlantı yolu seçildi. Tek yön ve erişim kontrolleri sonrasında 2.658 düğüm ve 3.413 yönlü kenar kaldı. Dört dönüş kısıtı aday ağın dışında başlıyor.')
     txt(40,186,'Kenar maliyeti     C = L + aK + bH + cY',13,True,blue)
     para(210,'L yol uzunluğu, K ve H konut ve hassas alanların 100 m çevresinde kalan uzunluklar, Y ikincil ve seçili üçüncül yol uzunluğudur. Dijkstra toplam maliyeti en aza indirir. Katsayılar senaryo tercihidir. Maliyet puanı süre veya para değildir.')
     grid(273,[['Öncelik','a / b / c','K0 puanı','K1 puanı','Seçim']]+[
@@ -90,8 +94,10 @@ def report():
             v=float(r['konut'+str(rad)+'_km'])
             rect(111,y+i*15-7,v*76,8,[blue,red][i])
             txt(121+v*76,y+i*15,r['rota']+'  '+fmt(v*1000,0)+' m',8.3,True,[blue,red][i])
-    para(685,'100 m eşiğinde K0 daha az konuta yaklaşır. Eşik 200 m olunca K1’in yakın uzunluğu 347 m daha kısa çıkar. Ayrı kollarda 200 m içinde sırasıyla 10 ve 8 konut poligonu bulundu. OSM’de eksik alanlar her iki ölçümü de düşürebilir.')
-    para(759,'Karşılaştırma dosyaları    modeller.csv  /  olcumler.csv  /  konut_kapsam.csv  /  erisim.csv',9)
+    para(680,'100 m’de konut tamponunda kalan yol K0’da 209 m, 200 m’de K1’de 347 m daha kısadır. Bu ölçü konutların sayısını vermez. Eksik poligonlar sonucu etkileyebilir.')
+    txt(40,733,'Üçüncül yolların tümü aday olursa',11,True,blue)
+    extra=float(expanded['konut100_m'])-float(base['konut100_m'])
+    para(752,'OSB’den en kısa yol '+fmt(float(base['uzunluk_m'])/1000,3)+' km’den '+fmt(float(expanded['uzunluk_m'])/1000,3)+' km’ye düşer. Konutların 100 m çevresindeki bölüm yaklaşık '+fmt(extra,0)+' m uzar. KARDEMİR için en kısa yol değişmez. Ek yolların kamyonlara uygunluğu bilinmiyor.',9.4)
     c.showPage()
     page(3,'Yüzey yüksekliği ve akarsu yakınlığı','03    /    Doğal kaynaklar')
     samples=read('profil');stats=read('egim')
@@ -124,22 +130,24 @@ def report():
     para(110,'KGM yıllık ortalama günlük trafik verileri taşıt/gün cinsindedir. Yol kodu ve dilim numarası birlikte okunmalıdır. 2023 ortak karşılaştırma yılıdır. 2025 için il yolu kaydı doğrulanamadı. Veri eksikliği sıfırla doldurulmadı.')
     traffic=list(csv.DictReader((ROOT/'data/kgm.csv').read_text(encoding='utf8').splitlines()))
     grid(176,[['Yıl','Kod / dilim','Yöntem','Kamyon','Römorklu¹','Toplam']]+[
-        [r['yil'],r['kod']+' / '+r['dilim'],r['yontem'],fmt(r['kamyon'],0),fmt(r['cekici_romork'],0),fmt(r['toplam'],0)] for r in traffic]+[['2025','78-04 / 0','Veri yok','—','—','—']],[60,106,84,80,90,96])
-    para(423,'¹ Kamyon + römork ve çekici + yarı römork. Toplam tüm taşıt sınıflarını içerir. OTSS1 otomatik sayım sınıfıdır. Harita etiketleri yol üzerinde temsili konumlardır. Kesimler birbirine eklenmez. Bu değerler bir işletmenin yük hareketini vermez.',9.5)
+        [r['yil'],r['kod']+' / '+r['dilim'],r['yontem'],fmt(r['kamyon'],0),fmt(r['cekici_romork'],0),fmt(r['toplam'],0)] for r in traffic]+[['2025','78-04 / 0','Teyitsiz','—','—','—']],[60,106,84,80,90,96])
+    para(423,'¹ Kamyon + römork ve çekici + yarı römork. Toplam tüm taşıt sınıflarını içerir. OTSS1 otomatik taşıt sınıflandırma sayımıdır. Tahminler KGM’ye aittir. Etiketler temsili konumdadır. Kesim hacimleri bir tesise veya tüm rotaya atfedilemez.',9.5)
     txt(40,499,'Kaynaklar ve yeniden üretim',13,True,blue)
     prefix='https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/'
     refs=[('OpenStreetMap katkıcıları · 30.12.2026 · ODbL 1.0','https://www.openstreetmap.org/copyright'),
           ('KGM · 2023 devlet yolları · s. 181 ve 183',prefix+'23TrafikUlasimBilgileri.pdf#page=181'),
-          ('KGM · 2023 il yolları · s. 200–201',prefix+'23IlYollariTrafikUlasimBilgileri.pdf#page=201'),
+          ('KGM · 2023 il yolları · s. 200–201 (78-04 dilimi 4 km)',prefix+'23IlYollariTrafikUlasimBilgileri.pdf#page=201'),
           ('KGM · 2025 devlet yolları · s. 181 ve 183',prefix+'25TrafikUlasimBilgileri.pdf#page=181'),
           ('Copernicus DEM GLO-30 · 2021 sürümü · N41 E032','https://registry.opendata.aws/copernicus-dem/'),
           ('Dijkstra, E. W. (1959). A note on two problems in connexion with graphs.','https://doi.org/10.1007/BF01386390'),
           ('KARORSAN · Karabük OSB adresi','https://karorsan.org.tr/firmalar/'),
-          ('ÇŞİDB · KARDEMİR plan değişikliği gerekçe raporu','https://webdosya.csb.gov.tr/db/mpgm/icerikler/eb-gerekce-raporu_kardem-r-20250422140005.pdf')]
+          ('KARDEMİR · Tesis bilgileri','https://www.kardemir.com/dosyalar/sayfalar/1/04102023/2023100416533921_sayfalar_1_04102023.pdf#page=122'),
+          ('GitHub · Kod, ham veriler, deney tabloları ve testler','https://github.com/NurdanTahsin/karabuk-lojistik'),
+          ('Etkileşimli harita · Karabük Lojistik Atlası','https://nurdantahsin.github.io/karabuk-lojistik/')]
     for j,(name,href) in enumerate(refs):
-        y=526+j*22;txt(40,y,str(j+1).zfill(2)+'   '+name,9.5,False,blue)
+        y=525+j*19;txt(40,y,str(j+1).zfill(2)+'   '+name,9.5,False,blue)
         c.linkURL(href,(40,842-y-4,550,842-y+10))
-    para(719,'Bağlantılar tıklanabilir. Analizi yeniden üretmek için depodaki README adımlarını izleyin. Çıktılar arasında iki baskı haritası, profil örnekleri, kesim listesi ve QGIS katmanları bulunur. Sonuçlar yalnızca seçili yol ağı ve veri kesiti için geçerlidir.',9.6)
+    para(730,'Bağlantılar tıklanabilir. Analizi yeniden üretmek için depodaki README adımlarını izleyin. Çıktılar arasında iki baskı haritası, profil örnekleri, kesim listesi ve QGIS katmanları bulunur. Sonuçlar yalnızca seçili yol ağı ve veri kesiti için geçerlidir.',9.6)
     c.showPage();c.save()
 
 if __name__=='__main__':report()

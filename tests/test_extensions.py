@@ -57,14 +57,17 @@ class TestExtensions(unittest.TestCase):
             root=ET.fromstring(z.read('karabuk.qgs'))
         layers=set(gpd.list_layers(OUT/'karabuk.gpkg')['name'])
         self.assertEqual(len(layers),16)
+        used=set()
         for source in root.findall('./projectlayers/maplayer/datasource'):
             path,layer,*condition=source.text.split('|')
             self.assertEqual(path,'./karabuk.gpkg')
             name=layer.split('=')[1]
             self.assertIn(name,layers)
+            used.add(name)
             if condition:
                 selected=gpd.read_file(OUT/path,layer=name,where=condition[0].removeprefix('subset='))
                 self.assertFalse(selected.empty)
+        self.assertEqual(used,layers)
         self.assertEqual({x.text for x in root.findall('./projectlayers/maplayer/id')},
                          {x.attrib['id'] for x in root.iter('layer-tree-layer')})
         self.assertTrue((OUT/'rapor.pdf').read_bytes().startswith(b'%PDF'))

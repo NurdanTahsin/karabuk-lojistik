@@ -20,7 +20,7 @@ Haritada bir yola tıklayarak OSM kaydını ve geçiş bilgilerindeki eksikleri 
 
 ## Karşılaştırma
 
-Ölçüler kilometredir. Son üç sütun ilgili katmanın birleşik 100 m tamponunda kalan rota uzunluğunu gösterir. Yuvarlama hesaplamadan sonra yapıldı.
+Uzunluklar kilometredir. Son üç sütun ilgili katmanın birleşik 100 m tamponunda kalan rota uzunluğunu gösterir. Yuvarlama hesaplamadan sonra yapıldı.
 
 | Başlangıç | Rota ve ayrılan kol | Toplam | Konut | Eğitim ve sağlık | Akarsu |
 |---|---|---:|---:|---:|---:|
@@ -36,7 +36,7 @@ Haritada bir yola tıklayarak OSM kaydını ve geçiş bilgilerindeki eksikleri 
 
 ## Gerçek veri ile senaryo arasındaki sınır
 
-Geometri ve etiketler 30.12.2026 tarihli OpenStreetMap kesitinden gelir. Yolculuk ihtiyacı ve yönü birer senaryodur. Sentetik koordinat, trafik sayısı veya ölçüm kullanılmadı.
+Geometri ve etiketler 30.12.2026 tarihli OpenStreetMap kesitinden gelir. Yolculuk ihtiyacı ve yönü birer senaryodur. OSM yol düğümleri ve KGM trafik değerleri kaynaklarından alındı. Trafik etiketleri için yol üzerinde temsili konumlar hesaplandı. Tesis kapısı veya sayım istasyonu koordinatı üretilmedi.
 
 | Kod | OSM düğümü | Seçilme gerekçesi |
 |---|---|---|
@@ -63,8 +63,8 @@ flowchart LR
 ```
 
 1. **Hazırlık.** [acquire.py](src/acquire.py) tek sorgunun yanıtını sıkıştırıp saklar. [model.py](src/model.py) EPSG:4326 koordinatlarını pyproj ile WGS 84 / UTM 36N’e (EPSG:32636) dönüştürür. Kapalı alanları kontrol eder ve Shapely ile geçerli hale getirir. 2.610 yol nesnesi, 139 konut ve 14 sanayi poligonu, 46 eğitim ve sağlık nesnesi, 21 akarsu parçası, 122 demiryolu parçası ve 8 orman poligonu vardır. Bunlar idari envanter sayıları değildir.
-2. **Ağ.** Kategorik ağır taşıt senaryosunda ana yollar, ikincil yollar ve bağlantı kolları adaydır. Yerel yolların tümüne izin verildiğinde model OSB içinden daha kısa bir yol seçti. Ana koridorları karşılaştırmak için üçüncül yollardan yalnızca OSB’nin D755’e erişimini sağlayan üç OSM yolunu tanımladık. Bu tercih fiziksel yasak anlamı taşımaz. İzin gerektiren, özel, kapalı ve bariyerli geçişler dışlanır. Ardışık ortak düğüm kimlikleri bağlantıyı kurar. Çizgilerin kesişmesi tek başına kavşak oluşturmaz. Tek yön ve dönel kavşak yönleri korunur. Dört dönüş kısıtının da başlangıç yolu aday ağın dışındadır. Sonuç 2.658 düğüm ve 3.413 yönlü kenardır.
-3. **Yakınlık.** Konut için 50/100/200 m, eğitim ve sağlık için 100/200 m, akarsu için 100 m tampon oluşturulur. Bölge içinde kalan kısımlar dahildir. Aynı sınıftaki tamponlar birleşir. Farklı sınıflar ayrı tutulur. Bir bölüm iki sınıfa da girebilir. Yüzde = 100 × kesişim uzunluğu / toplam uzunluk. Konut göstergesi yalnızca `landuse=residential` alanlarını kapsar. Akarsular merkez çizgileriyle temsil edilir.
+2. **Ağ.** Kategorik ağır taşıt senaryosunda ana yollar, ikincil yollar ve bağlantı kolları adaydır. Tüm üçüncül yollar aday alınınca model OSB içinden daha kısa bir yol seçti. Ana koridorları karşılaştırmak için üçüncül yollardan yalnızca OSB’nin D755’e erişimini sağlayan üç OSM yolunu tanımladık. Bu tercih fiziksel yasak anlamı taşımaz. İzin gerektiren, özel, kapalı ve bariyerli geçişler dışlanır. Ardışık ortak düğüm kimlikleri bağlantıyı kurar. Çizgilerin kesişmesi tek başına kavşak oluşturmaz. Tek yön ve dönel kavşak yönleri korunur. Dört dönüş kısıtının da başlangıç yolu aday ağın dışındadır. Sonuç 2.658 düğüm ve 3.413 yönlü kenardır.
+3. **Yakınlık.** Konut için 50/100/200 m, eğitim ve sağlık için 100/200 m, akarsu için 100 m tampon oluşturulur. Bölge içinde kalan kısımlar dahildir. Aynı sınıftaki tamponlar birleşir. Farklı sınıflar ayrı tutulur. Bir bölüm iki sınıfa da girebilir. Yüzde = 100 × kesişim uzunluğu / toplam uzunluk. Hassas kullanım sorgusu okul, anaokulu, kolej, üniversite, hastane, klinik ve hekim etiketlerini tarar. Bu kesitte 36 okul, 2 üniversite, 3 hastane ve 5 klinik nesnesi vardır. Aynı kurum birden fazla nesneyle temsil edilebilir. Konut göstergesi yalnızca `landuse=residential` alanlarını kapsar. Akarsular merkez çizgileriyle temsil edilir.
 4. **Güzergâhlar.** [Dijkstra (1959)](https://www.cs.cornell.edu/courses/JavaAndDS/shortestPath/1959dijkstra.pdf) negatif olmayan kenar maliyetleriyle çalışır. Her kenar için **C = L + aK + bH + cY**. L uzunluk, K ve H konut ve hassas kullanımların 100 m tamponunda kalan uzunluk, Y ikincil veya seçili üçüncül yol uzunluğudur. Tümü metredir. Katsayılar araştırma tercihidir. Puan zaman veya para değildir.
 
 | Model | a | b | c | K seçimi | O seçimi |
@@ -76,6 +76,10 @@ flowchart LR
 
 **Yorum.** Dengeli modelde K0’ın 7,072 km ikincil yolu var. K1’de bu değer sıfır. K1’in avantajında yol sınıfı belirleyicidir. Yalnızca konut yakınlığını azalttığı ileri sürülemez. Ek kontrolde 78-04 çıkarıldığında bulunan en kısa yol da K1/O1 ile aynıdır. Ortak yönlü kenar uzunluğu / kısa rota uzunluğu en az %80 ise aynı grupta sayılır. Ayrı kolların ortak payları K için %32,8 ve O için %68,1’dir. [Model tablosu](sonuclar/modeller.csv) ve [ayarlar](config.json) hesapları açıklar.
 
+**Yol ağının seçimi sonucu değiştiriyor.** “En kısa” ifadesi seçilen ağ ve başlangıç için geçerlidir. [Yol sınıfı deneyi](sonuclar/ag_duyarliligi.csv) aynı uçlar ve erişim kontrolleriyle, yalnızca üçüncül yol kapsamını değiştirir. Genişletilmiş ağda K0 değişmez. OSB’den en kısa yol 23,018 km’den 19,885 km’ye düşer. Bu yolun yaklaşık 613 metresi OSB poligonu içindedir. Mesafe 3.134 m kısalırken konutların 100 m tamponunda kalan kısım 1,335 km’den 4,252 km’ye çıkar (yaklaşık 2.918 m artış). Farklar yuvarlanmamış değerlerle hesaplandı. Bu ek deneydeki yol da ağır taşıtlar için doğrulanmadı. Ana karşılaştırmadaki dört rota seçili ana ağa aittir.
+
+**Sütunların anlamı.** `ortak_pct` aynı başlangıcın en kısa yoluyla, `grup_ortak_pct` ise atanan grubun temsilcisiyle ortak yönlü kenar yüzdesidir. `birebir` grup temsilcisiyle aynı yönlü kenar kümesini belirtir. `ikincil_km` maliyetteki Y teriminin kilometre karşılığıdır ve seçili üçüncül yolları da içerir. `hgv_belirsiz_km` açık bir `hgv` etiketi olmayan kenarların toplamıdır. OSM etiketi resmî izin belgesi yerine geçmez.
+
 **Ek deney.** Yol sınıfı maliyeti kaldırıldığında K0’ın puanı 13.444,60, K1’in puanı 13.558,38 olur. Tam ağda Dijkstra tekrar çalıştırıldığında K0 ve O0 seçildi. Yalnızca açık ağır taşıt izni etiketi olan kenarlar kullanıldığında iki başlangıç da varışa bağlanmadı. Bu sonuç kamyon yasağını kanıtlamaz. [Konut kapsamı](sonuclar/konut_kapsam.csv) ayrı kollardaki 200 m tampon içinde sırasıyla 10 ve 8 konut poligonu bulunduğunu gösterir. Bu sayılar bina sayısı değildir.
 
 ## Yüzey profili ve trafik hacmi
@@ -84,7 +88,7 @@ flowchart LR
 
 **GLO-30 kaynak bildirimi** — produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
-[KGM 2023 devlet yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23TrafikUlasimBilgileri.pdf#page=181), [2023 il yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23IlYollariTrafikUlasimBilgileri.pdf#page=201) ve [2025 devlet yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/25TrafikUlasimBilgileri.pdf#page=181) tablolarından yedi satır elle aktarıldı. Sayfa, dilim, yöntem ve araç sınıfları CSV’de bulunur. OTSS1 ve tahmin ayrımı korundu. 2025 için 78-04 doğrulanamadı. Sayım noktalarını gösteren koordinatlar olmadığı için yıl etiketleri ilgili OSM yolunun ortasına yerleştirildi. Bu bağlantı yaklaşık olup sayım istasyonu veya kesin kesim sınırı belirtmez. Ardışık kesimler toplanmadı. Yol hacimleri rota maliyetine eklenmedi.
+[KGM 2023 devlet yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23TrafikUlasimBilgileri.pdf#page=181), [2023 il yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/23IlYollariTrafikUlasimBilgileri.pdf#page=201) ve [2025 devlet yolları](https://www.kgm.gov.tr/SiteCollectionDocuments/KGMdocuments/Istatistikler/TrafikveUlasimBilgileri/25TrafikUlasimBilgileri.pdf#page=181) tablolarından yedi satır elle aktarıldı. Sayfa, dilim, yöntem ve araç sınıfları CSV’de bulunur. OTSS1 ve tahmin ayrımı korundu. 2025 için 78-04 doğrulanamadı. Sayım noktalarını gösteren koordinatlar olmadığı için yıl etiketleri ilgili OSM yolunun ortasına yerleştirildi. Bu bağlantı yaklaşık olup sayım istasyonu veya kesin kesim sınırı belirtmez. Örneğin 78-04 için KGM dilimi 4 km’dir. OSM’de aynı yol kodunu taşıyan çizgiler farklı uzunluktadır. Hacim, bütün rota boyunca sabit kabul edilemez. Ardışık kesimler toplanmadı. Yol hacimleri rota maliyetine eklenmedi.
 
 ## Su kaynakları için kullanım
 
@@ -118,7 +122,9 @@ python -m venv .venv
 
 [build.py](src/build.py) veritabanını, CSV ve GeoJSON dosyalarını ve tarayıcı için sadeleştirilmiş `veri.js` dosyasını üretir. [maps.py](src/maps.py) iki baskı haritasını çizer. Ölçümler sadeleştirmeden önce yapılır. Ek testler KGM satırlarını, yüzey örneklerini, erişim durumunu, akarsu uzunluklarını ve QGIS katman bağlantılarını denetler. Rapor ve arayüz metinleri bu veri kesitine özgüdür. Veri veya ayarlar değişirse yorumlar gözden geçirilmelidir. İndirilen ham veri korunur. Önbellek yoksa üç denemeye kadar yeni sorgu yapılır. Güncel bir kesitte düğüm kimlikleri, dönüşler ve sonuçlar değişebilir. Testler ve arayüz bu kesitteki iki rota grubuna göre hazırlanmıştır.
 
-**Kontrol.** Sekiz otomatik test yoldaki yön ve sürekliliği, tampon oranlarını, rota seçimini, SQLite bütünlüğünü, GeoJSON üzerindeki elipsoidal mesafeyi ve kesişimlerin toplamını denetler. Elipsoidal ve UTM uzunlukları arasındaki bağıl fark %0,1’in altında olmalıdır. Kod ayrıca kenar bazındaki toplam ile bütün rota kesişimini karşılaştırır.
+**Kontrol.** On iki otomatik test yoldaki yön ve sürekliliği, tampon oranlarını, rota seçimini, SQLite bütünlüğünü, GeoJSON üzerindeki elipsoidal mesafeyi ve kesişimlerin toplamını denetler. Elipsoidal ve UTM uzunlukları arasındaki bağıl fark %0,1’in altında olmalıdır. Kod ayrıca kenar bazındaki toplam ile bütün rota kesişimini karşılaştırır. Shapely tamponlarında çeyrek daire başına 24 çizgi parçası kullanıldı. Aynı rotalarda 128 parçayla yinelenen kontrolde her tampon için toplam uzunluk farkı 2 metreden azdır. Bu test yalnızca hesaplamanın geometrik yaklaşımını sınar. OSM ve arazi doğruluğu için 2 m garanti vermez.
+
+**Kaynak kontrolü · 30.12.2026.** Overpass sorgusu yinelendi. Tür ve kimlikle eşleştirilen 3.084 nesnenin tüm alanları arşivle aynıydı. KGM’nin üç PDF’indeki yedi satır sayfa, kod, dilim, yöntem ve araç sınıflarına göre kontrol edildi. İki 2023 satırı (030-01 / 2 ve 755-03 / 1) KGM tahminidir. Yeniden indirilen GLO-30 karosundan aynı işlemle üretilen kırpımın ızgarası ve piksel değerleri depodakiyle eşleşti. Bu kontroller sahadaki güncel durumu doğrulamaz.
 
 **Sınırlar.** Aday yollarda `hgv`, ağırlık ve boyut bilgisi eksik. Bilinmeyen erişim mesafesi tüm rotayı kapsıyor. Tesis girişleri, sevkiyat ve sürüş izleri, köprü taşıma kapasitesi, eğim, şerit ve dönüş uygunluğu sahada doğrulanmalı. Önerilen eşikler yasal sınır değildir. Yeni yol, parsel, çevre etkisi, süre ve maliyet hesabı kapsam dışındadır. Uygulama sürüş talimatı vermez.
 

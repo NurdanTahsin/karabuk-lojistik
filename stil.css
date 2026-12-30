@@ -122,7 +122,7 @@ th{background:#f3f6fb}th:first-child,td:first-child{text-align:left}
  #map{min-height:510px}
  nav{flex-wrap:wrap}nav a,nav button{font-size:13px}
  #analysis .between p{font-size:12px}#analysis .between select{max-width:100px}
- #trafficrows table{table-layout:fixed}#trafficrows :is(td,th){white-space:normal;padding:9px 2px;font-size:11px;overflow-wrap:anywhere}
+ #trafficrows table{table-layout:auto}#trafficrows :is(td,th){white-space:normal;padding:9px 2px;font-size:11px;overflow-wrap:normal}
  #trafficrows :is(td,th):first-child{width:24%}
  #trafficrows :is(td,th):nth-child(2){width:17%}
 }
